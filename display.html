@@ -17,7 +17,6 @@
       position: relative;
     }
 
-    /* Header */
     header {
       position: absolute;
       top: 0;
@@ -60,7 +59,6 @@
       color: #facc15;
     }
 
-    /* Konten Utama */
     .score-container {
       display: flex;
       flex-direction: column;
@@ -79,7 +77,6 @@
       opacity: 0.9;
     }
 
-    /* Segmen kecil */
     .segments {
       margin: 20px 0;
       display: flex;
@@ -105,15 +102,12 @@
       font-family: 'Courier New', monospace;
     }
 
-    /* Total besar */
     .total-score {
       font-size: clamp(3rem, 15vw, 6rem);
       font-weight: 800;
-      color: #10b981;
       text-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
     }
 
-    /* Tombol Fullscreen */
     .fullscreen-btn {
       position: fixed;
       bottom: 16px;
@@ -135,7 +129,6 @@
   </style>
 </head>
 <body>
-  <!-- Header -->
   <header>
     <div class="school">
       <img src="smksnh.png" alt="Logo SMKSKU" onerror="this.style.display='none'">
@@ -147,20 +140,15 @@
     </div>
   </header>
 
-  <!-- Konten Skor -->
   <div class="score-container">
     <div class="team-name" id="teamName">Memuat...</div>
-    
     <div class="segments" id="segments"></div>
-    
     <div class="total-score" id="totalScore">0</div>
   </div>
 
-  <!-- Tombol Fullscreen (di akhir) -->
   <button class="fullscreen-btn" onclick="requestFullscreenMode()">⛶ Fullscreen</button>
 
   <script>
-    // === FULLSCREEN ===
     let fullscreenAttempted = false;
 
     function requestFullscreenMode() {
@@ -173,7 +161,7 @@
     function tryAutoFullscreen() {
       if (fullscreenAttempted) return;
       fullscreenAttempted = true;
-      if (!/Android|iPhone|iPad|IEMobile/i.test(navigator.userAgent)) {
+      if (!/Android|iPhone|iPad|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
         requestFullscreenMode().catch(() => {});
       }
     }
@@ -184,39 +172,75 @@
       tryAutoFullscreen();
     }
 
-    // === DATA & UPDATE ===
-    const urlParams = new URLSearchParams(window.location.search);
-    const teamName = decodeURIComponent(urlParams.get('team') || 'Tim Tidak Dikenal');
-    document.getElementById('teamName').textContent = teamName;
+    function renderScoreByMode(team, mode) {
+      const urlParams = new URLSearchParams(window.location.search);
+      const teamName = decodeURIComponent(urlParams.get('team') || 'Tim');
+      document.getElementById('teamName').textContent = teamName;
 
-    async function updateScore() {
-      try {
-        const res = await fetch('/api/teams');
-        const data = await res.json();
-        const team = data.find(t => t.nama === teamName);
+      const segLabels = ["Segmen 1", "Segmen 2", "Segmen 3", "Segmen 4"];
+      const segmentsEl = document.getElementById('segments');
+      const totalEl = document.getElementById('totalScore');
 
-        if (team) {
-          document.getElementById('totalScore').textContent = team.total;
+      // Reset tampilan
+      segmentsEl.style.display = 'none';
+      totalEl.style.display = 'block';
+      totalEl.style.color = '#10b981';
 
+      // Fallback: tampilkan 0 jika data tidak ada
+      const segmen = team?.segmen || { segmen1: 0, segmen2: 0, segmen3: 0, segmen4: 0 };
+      const total = team?.total || 0;
+
+      switch(mode) {
+        case 'total':
+          totalEl.textContent = total;
+          totalEl.style.color = '#10b981';
+          break;
+        case 's1':
+        case 's2':
+        case 's3':
+        case 's4':
+          const idx = parseInt(mode.slice(1)) - 1;
+          const segKey = `segmen${idx + 1}`;
+          totalEl.textContent = segmen[segKey] || 0;
+          totalEl.style.color = '#facc15';
+          break;
+        default: // 'all'
           let html = '';
-          const labels = ["Segmen 1", "Segmen 2", "Segmen 3", "Segmen 4"];
-          for (let i = 1; i <= 4; i++) {
-            const key = `segmen${i}`;
+          for (let i = 0; i < 4; i++) {
+            const key = `segmen${i+1}`;
             html += `
               <div class="segmen-item">
-                <div class="label">${labels[i-1]}</div>
-                <div class="value">${team.segmen[key] || 0}</div>
+                <div class="label">${segLabels[i]}</div>
+                <div class="value">${segmen[key] || 0}</div>
               </div>
             `;
           }
-          document.getElementById('segments').innerHTML = html;
-        } else {
-          document.getElementById('totalScore').textContent = '–';
-          document.getElementById('segments').innerHTML = '';
-        }
+          segmentsEl.innerHTML = html;
+          segmentsEl.style.display = 'flex';
+          totalEl.textContent = total;
+          totalEl.style.color = '#10b981';
+      }
+    }
+
+    async function updateScore() {
+      try {
+        // Ambil data
+        const teamsRes = await fetch('/api/teams');
+        const teams = teamsRes.ok ? await teamsRes.json() : [];
+        
+        const modeRes = await fetch('/api/view-mode');
+        const modeData = modeRes.ok ? await modeRes.json() : { mode: 'all' };
+        const viewMode = modeData.mode || 'all';
+
+        // Cari tim
+        const urlParams = new URLSearchParams(window.location.search);
+        const teamName = decodeURIComponent(urlParams.get('team') || 'Tim');
+        const team = teams.find(t => t.nama === teamName);
+
+        renderScoreByMode(team, viewMode);
       } catch (e) {
-        document.getElementById('totalScore').textContent = '⚠️';
-        document.getElementById('segments').innerHTML = '';
+        // Fallback total aman
+        renderScoreByMode(null, 'total');
       }
     }
 

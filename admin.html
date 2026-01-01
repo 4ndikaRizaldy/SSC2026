@@ -11,8 +11,18 @@
       background: #0f172a;
       color: white;
       padding: 20px;
+      margin: 0;
     }
-    .control { margin: 10px 0; }
+    .control {
+      margin: 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .control label {
+      font-weight: 600;
+    }
     input, button {
       padding: 8px 12px;
       margin: 4px;
@@ -20,9 +30,16 @@
       border: 1px solid #475569;
       background: #1e293b;
       color: white;
+      font-family: 'Poppins', sans-serif;
     }
-    button { background: #334155; cursor: pointer; }
-    button:hover { background: #475569; }
+    button {
+      background: #334155;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #475569;
+    }
     .team-row {
       display: flex;
       flex-direction: column;
@@ -33,7 +50,14 @@
       margin: 16px 0;
       width: 100%;
     }
-    h2 { margin-top: 24px; }
+    h1, h2 {
+      margin-top: 0;
+    }
+    h2 {
+      margin-top: 24px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 8px;
+    }
     .note {
       background: #1e293b;
       padding: 16px;
@@ -42,32 +66,102 @@
       font-size: 0.95rem;
       line-height: 1.5;
     }
-    .segmen-item {
+
+    /* Unit Segmen Terpadu */
+    .segmen-unit {
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-width: 80px;
+      min-width: 110px;
     }
-    .segmen-item label {
-      font-size: 0.85rem;
+    .segmen-label {
+      font-size: 0.9rem;
       opacity: 0.85;
-      margin-bottom: 4px;
-    }
-    .segmen-item input {
-      width: 80px;
-      text-align: center;
+      margin-bottom: 6px;
       font-weight: 600;
     }
+    .segmen-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #334155;
+      padding: 6px;
+      border-radius: 8px;
+    }
+    .segmen-control input {
+      width: 60px;
+      text-align: center;
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: white;
+      font-weight: 700;
+      padding: 4px;
+    }
+    .btn-min, .btn-plus {
+      width: 32px;
+      padding: 4px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: white;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+    .btn-min:hover {
+      background: #475569;
+    }
+    .btn-plus {
+      background: #10b981; /* hijau untuk + */
+      border-color: #10b981;
+    }
+    .btn-plus:hover {
+      background: #0da271;
+    }
+
+    /* Tombol Mode Tampilan */
+    .view-btn {
+      padding: 8px 14px;
+      background: #334155;
+      border: 1px solid #475569;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .view-btn.active {
+      background: #10b981;
+      border-color: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+    }
+    .view-btn:hover:not(.active) {
+      background: #475569;
+    }
   </style>
+  <!-- SheetJS - Library untuk Excel (tanpa spasi!) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
   <h1>🛠️ Admin Score Board - SSC 2026</h1>
 
   <div class="control">
-    <label>Jumlah Kelompok:</label>
-    <input type="number" id="jumlah" min="1" max="10" value="3">
+    <label for="jumlah">Jumlah Kelompok:</label>
+    <input type="number" id="jumlah" min="1" max="10" value="3" />
     <button onclick="buatForm()">Buat Form</button>
     <button onclick="resetSemua()">Reset Semua</button>
+    <button onclick="eksporKeExcel()">📤 Ekspor ke Excel</button>
+  </div>
+
+  <!-- Mode Tampilan - Tombol Eksklusif -->
+  <div class="control" style="margin: 16px 0; flex-wrap: wrap; justify-content: center; gap: 8px;">
+    <strong>Mode Tampilan:</strong>
+    <button class="view-btn active" data-mode="all">Semua</button>
+    <button class="view-btn" data-mode="total">Total</button>
+    <button class="view-btn" data-mode="s1">Segmen 1</button>
+    <button class="view-btn" data-mode="s2">Segmen 2</button>
+    <button class="view-btn" data-mode="s3">Segmen 3</button>
+    <button class="view-btn" data-mode="s4">Segmen 4</button>
   </div>
 
   <div id="formArea"></div>
@@ -76,27 +170,85 @@
   <div id="links"></div>
 
   <div class="note">
-    💡 Bagikan link di bawah ke layar terpisah (HP, proyektor, dll).<br>
-    Skor otomatis update saat Anda ubah dari sini.<br>
-    Pastikan server berjalan di <code>http://localhost:8000</code>.
+    💡 Pastikan klik tombol <strong>"Simpan & Update Link"</strong> setelah mengubah skor!<br>
+    Skor dan mode tampilan otomatis update di semua layar.
   </div>
 
   <script>
     let teams = [];
+    let currentViewMode = 'all';
 
+    // === PASSWORD PROTECTION ===
+    const PROTECTED_MODES = ['total', 'all'];
+    const PASSWORD_KEY = 'ssc-admin-pass';
+
+    function setDefaultPassword() {
+      if (!localStorage.getItem(PASSWORD_KEY)) {
+        localStorage.setItem(PASSWORD_KEY, 'admin123');
+      }
+    }
+    setDefaultPassword();
+
+    function promptForPassword(mode) {
+      const savedPass = localStorage.getItem(PASSWORD_KEY);
+      const input = prompt(`🔒 Masukkan password untuk tampilkan "${mode === 'total' ? 'Total' : 'Semua'}":`);
+      if (input === null) return false;
+      if (input === savedPass) {
+        return true;
+      } else {
+        alert('❌ Password salah! Akses ditolak.');
+        return false;
+      }
+    }
+
+    window.changeSSCPassword = function() {
+      const newPass = prompt('Masukkan password baru:');
+      if (newPass && newPass.length >= 4) {
+        localStorage.setItem(PASSWORD_KEY, newPass);
+        alert('✅ Password berhasil diubah!');
+      } else {
+        alert('Password minimal 4 karakter.');
+      }
+    };
+
+    // === EKSPOR KE EXCEL ===
+    function eksporKeExcel() {
+      if (!teams || teams.length === 0) {
+        alert("❌ Tidak ada data untuk diekspor!");
+        return;
+      }
+
+      const worksheetData = [
+        ["No", "Nama Tim", "Segmen 1", "Segmen 2", "Segmen 3", "Segmen 4", "Total"]
+      ];
+
+      teams.forEach((team, index) => {
+        worksheetData.push([
+          index + 1,
+          team.nama,
+          team.segmen.segmen1 || 0,
+          team.segmen.segmen2 || 0,
+          team.segmen.segmen3 || 0,
+          team.segmen.segmen4 || 0,
+          team.total || 0
+        ]);
+      });
+
+      const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Skor SSC 2026");
+      XLSX.writeFile(workbook, "SSC_2026_Skor.xlsx");
+    }
+
+    // === API FUNCTIONS ===
     async function loadTeams() {
       try {
         const res = await fetch('/api/teams');
-        if (res.ok) {
-          teams = await res.json();
-        } else {
-          teams = [];
-        }
+        teams = res.ok ? await res.json() : [];
       } catch (e) {
         teams = [];
-        console.warn("Peringatan: Gagal terhubung ke server. Pastikan server jalan.");
       }
-      const n = teams.length > 0 ? teams.length : parseInt(document.getElementById('jumlah').value) || 3;
+      const n = teams.length || parseInt(document.getElementById('jumlah').value) || 3;
       document.getElementById('jumlah').value = n;
       buatForm();
     }
@@ -110,11 +262,58 @@
         });
         generateLinks();
       } catch (e) {
-        alert("❌ Gagal menyimpan data!\nPastikan server berjalan di port 8000.");
-        console.error("Error:", e);
+        alert("❌ Gagal menyimpan! Pastikan server jalan.");
       }
     }
 
+    async function saveViewModeToServer(mode) {
+      try {
+        await fetch('/api/view-mode', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode })
+        });
+      } catch (e) {
+        console.error("Gagal simpan mode tampilan:", e);
+      }
+    }
+
+    async function loadAndActivateViewMode() {
+      try {
+        const res = await fetch('/api/view-mode');
+        const data = res.ok ? await res.json() : { mode: 'all' };
+        currentViewMode = data.mode || 'all';
+        document.querySelectorAll('.view-btn').forEach(btn => {
+          if (btn.dataset.mode === currentViewMode) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+      } catch (e) {
+        currentViewMode = 'all';
+        document.querySelector('.view-btn[data-mode="all"]').classList.add('active');
+      }
+    }
+
+    // === SETUP TOMBOL MODE ===
+    function setupViewButtons() {
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const mode = btn.dataset.mode;
+          if (PROTECTED_MODES.includes(mode)) {
+            const isAuthorized = promptForPassword(mode);
+            if (!isAuthorized) return;
+          }
+          document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentViewMode = mode;
+          await saveViewModeToServer(mode);
+        });
+      });
+    }
+
+    // === FORM & UPDATE LOGIC ===
     function buatForm() {
       const n = parseInt(document.getElementById('jumlah').value) || 3;
       let html = '<h2>Masukkan Nama & Skor per Segmen</h2>';
@@ -128,28 +327,26 @@
 
         html += `
           <div class="team-row">
-            <input type="text" placeholder="Nama tim" value="${team.nama}" class="nama" style="width: 100%; margin-bottom: 12px;" />
-            <div style="display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; width: 100%;">
+            <input type="text" placeholder="Nama tim" value="${team.nama}" class="nama" style="width: 100%; margin-bottom: 16px;" />
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; width: 100%;">
         `;
 
         for (let s = 1; s <= 4; s++) {
           const key = `segmen${s}`;
           const val = team.segmen[key] || 0;
           html += `
-            <div class="segmen-item">
-              <label>${segmenNames[s-1]}</label>
-              <input type="number" value="${val}" data-team="${i}" data-segmen="${key}" class="skor-segmen" min="0" />
+            <div class="segmen-unit">
+              <div class="segmen-label">Segmen ${s}</div>
+              <div class="segmen-control">
+                <button type="button" class="btn-min" onclick="updateSegmen(${i}, '${key}', -5)">–5</button>
+                <input type="number" value="${val}" data-team="${i}" data-segmen="${key}" class="skor-segmen" min="0" />
+                <button type="button" class="btn-plus" onclick="updateSegmen(${i}, '${key}', 5)">+5</button>
+              </div>
             </div>
           `;
         }
 
         html += `
-            </div>
-            <div style="margin-top: 14px; text-align: center;">
-              <button type="button" onclick="updateSegmen(${i}, 'segmen1', 5)">+5 S1</button>
-              <button type="button" onclick="updateSegmen(${i}, 'segmen2', 5)">+5 S2</button>
-              <button type="button" onclick="updateSegmen(${i}, 'segmen3', 5)">+5 S3</button>
-              <button type="button" onclick="updateSegmen(${i}, 'segmen4', 5)">+5 S4</button>
             </div>
           </div>
         `;
@@ -186,7 +383,7 @@
         teams.push({ nama, segmen, total });
       }
 
-      saveTeams(); // Kirim ke server
+      saveTeams();
     }
 
     function generateLinks() {
@@ -201,10 +398,9 @@
     }
 
     function resetSemua() {
-      if (confirm('⚠️ Yakin ingin reset semua data? Tindakan ini tidak bisa dikembalikan.')) {
+      if (confirm('⚠️ Yakin reset semua data?')) {
         teams = [];
         const n = parseInt(document.getElementById('jumlah').value) || 3;
-        // Isi ulang dengan data kosong
         for (let i = 0; i < n; i++) {
           teams.push({
             nama: `Tim ${i+1}`,
@@ -216,8 +412,16 @@
       }
     }
 
-    // Load data saat halaman pertama kali dibuka
-    loadTeams();
+    // === INIT ===
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        setupViewButtons();
+        loadTeams().then(() => loadAndActivateViewMode());
+      });
+    } else {
+      setupViewButtons();
+      loadTeams().then(() => loadAndActivateViewMode());
+    }
   </script>
 </body>
 </html>
