@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSC 2026 - Score Board</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* === GLOBAL === */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-body: #0f172a;
+      --bg-header: #020617;
+      --bg-card: #1e293b;
+      --text-light: #ffffff;
+      --accent-yellow: #facc15;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --winner: #f59e0b;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-body);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* === HEADER === */
+    header {
+      background: var(--bg-header);
+      padding: 16px 12px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    header h1 {
+      font-size: clamp(1.2rem, 4.5vw, 1.8rem);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .control {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      align-items: center;
+      padding: 0 8px;
+    }
+
+    .control label {
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .control input,
+    .control button {
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      background: #1e293b;
+      color: white;
+    }
+
+    .control button {
+      background: #334155;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .control button:hover {
+      background: #475569;
+    }
+
+    #timerDisplay {
+      font-size: clamp(2rem, 8vw, 3.2rem);
+      font-weight: 800;
+      text-align: center;
+      margin: 16px 0;
+      color: var(--accent-yellow);
+      font-family: 'Courier New', monospace;
+      text-shadow: 0 0 8px rgba(250, 204, 21, 0.5);
+    }
+
+    /* === FORM NAMA === */
+    #namaForm {
+      display: none;
+      text-align: center;
+      margin: 20px auto;
+      max-width: 500px;
+      padding: 0 16px;
+    }
+
+    #namaForm input {
+      display: block;
+      width: 80%;
+      max-width: 220px;
+      margin: 6px auto;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      border-radius: 6px;
+      background: #334155;
+      color: white;
+      border: 1px solid #475569;
+    }
+
+    /* === DAFTAR SKOR === */
+    .score-list {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .score-item {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .score-item.winner {
+      background: linear-gradient(135deg, #1e293b, var(--winner));
+      color: #000;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+    }
+
+    .score-item h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .score-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      font-family: 'Courier New', monospace;
+      min-width: 60px;
+      text-align: center;
+    }
+
+    .score-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .score-btns button {
+      width: 36px;
+      height: 36px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-btns button:active {
+      transform: scale(0.92);
+    }
+
+    .plus { background: var(--success); color: white; }
+    .minus { background: var(--danger); color: white; }
+    .bonus { background: var(--accent-yellow); color: #000; }
+
+    /* === MOBILE === */
+    @media (max-width: 480px) {
+      .score-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .score-value {
+        align-self: center;
+        font-size: 2.2rem;
+      }
+      .score-btns {
+        align-self: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏆 SMART STUDENT COMPETITION 2026</h1>
+    <div class="control">
+      <label>Jumlah Kelompok:</label>
+      <input type="number" id="jumlahKelompok" min="1" max="12" value="4" />
+      <button onclick="aturKelompok()">Atur Nama</button>
+      <button onclick="resetScore()">Reset Skor</button>
+      <button onclick="toggleFullscreen()">Fullscreen</button>
+      <label>Timer (detik):</label>
+      <input type="number" id="timerInput" value="30" min="5" max="300" />
+      <button onclick="mulaiTimer()">Mulai Timer</button>
+    </div>
+  </header>
+
+  <div id="namaForm">
+    <h3>Masukkan Nama Kelompok</h3>
+    <div id="formContainer"></div>
+    <button onclick="buatDaftarKelompok()" style="margin-top: 12px; padding: 8px 16px; background: var(--success); color: white; border: none; border-radius: 6px; cursor: pointer;">
+      ✅ Simpan & Tampilkan
+    </button>
+  </div>
+
+  <div class="score-list" id="scoreBoard"></div>
+
+  <div id="timerDisplay">00:00</div>
+
+  <script>
+    let kelompokData = [];
+    let timerInterval = null;
+
+    function aturKelompok() {
+      const jumlah = parseInt(document.getElementById("jumlahKelompok").value, 10);
+      if (jumlah < 1 || jumlah > 12) return;
+
+      const formContainer = document.getElementById("formContainer");
+      formContainer.innerHTML = "";
+
+      for (let i = 1; i <= jumlah; i++) {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = `Nama Kelompok ${i}`;
+        input.value = `Kelompok ${i}`;
+        input.id = `nama-${i}`;
+        formContainer.appendChild(input);
+      }
+
+      document.getElementById("namaForm").style.display = "block";
+      document.getElementById("scoreBoard").innerHTML = "";
+    }
+
+    function buatDaftarKelompok() {
+      const jumlah = parseInt(document.getElementById("jumlahKelompok").value, 10);
+      kelompokData = [];
+
+      for (let i = 1; i <= jumlah; i++) {
+        const el = document.getElementById(`nama-${i}`);
+        const nama = (el?.value || `Kelompok ${i}`).trim() || `Kelompok ${i}`;
+        kelompokData.push({ id: i, nama: nama, skor: 0 });
+      }
+
+      document.getElementById("namaForm").style.display = "none";
+      renderScoreBoard();
+    }
+
+    function renderScoreBoard() {
+      const board = document.getElementById("scoreBoard");
+      board.innerHTML = "";
+
+      if (kelompokData.length === 0) return;
+
+      const maxSkor = Math.max(...kelompokData.map(k => k.skor), 0);
+
+      kelompokData.forEach(k => {
+        const item = document.createElement("div");
+        item.className = "score-item";
+        if (k.skor === maxSkor && k.skor > 0) {
+          item.classList.add("winner");
+        }
+
+        item.innerHTML = `
+          <h3>${k.nama}</h3>
+          <div class="score-value">${k.skor}</div>
+          <div class="score-btns">
+            <button class="minus" onclick="ubahScore(${k.id}, -10)">−</button>
+            <button class="plus" onclick="ubahScore(${k.id}, 10)">+</button>
+            <button class="bonus" onclick="ubahScore(${k.id}, 5)">+5</button>
+          </div>
+        `;
+        board.appendChild(item);
+      });
+    }
+
+    function ubahScore(id, nilai) {
+      const kelompok = kelompokData.find(k => k.id === id);
+      if (kelompok) {
+        kelompok.skor = Math.max(0, kelompok.skor + nilai); // cegah skor negatif
+        renderScoreBoard();
+      }
+    }
+
+    function resetScore() {
+      kelompokData.forEach(k => k.skor = 0);
+      renderScoreBoard();
+      clearInterval(timerInterval);
+      document.getElementById("timerDisplay").innerText = "00:00";
+    }
+
+    function mulaiTimer() {
+      clearInterval(timerInterval);
+      let detik = parseInt(document.getElementById("timerInput").value, 10) || 30;
+      const timerDisplay = document.getElementById("timerDisplay");
+      timerDisplay.innerText = formatWaktu(detik);
+
+      timerInterval = setInterval(() => {
+        detik--;
+        if (detik < 0) {
+          clearInterval(timerInterval);
+          timerDisplay.innerText = "WAKTU HABIS!";
+          return;
+        }
+        timerDisplay.innerText = formatWaktu(detik);
+      }, 1000);
+    }
+
+    function formatWaktu(detik) {
+      const m = String(Math.floor(detik / 60)).padStart(2, '0');
+      const s = String(detik % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => console.warn("Gagal fullscreen"));
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+  </script>
+</body>
+</html>

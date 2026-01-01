@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - SSC 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #0f172a;
+      color: white;
+      padding: 20px;
+    }
+    .control { margin: 10px 0; }
+    input, button {
+      padding: 8px 12px;
+      margin: 4px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: white;
+    }
+    button { background: #334155; cursor: pointer; }
+    button:hover { background: #475569; }
+    .team-row {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 16px;
+      background: #1e293b;
+      border-radius: 10px;
+      margin: 16px 0;
+      width: 100%;
+    }
+    h2 { margin-top: 24px; }
+    .note {
+      background: #1e293b;
+      padding: 16px;
+      border-radius: 10px;
+      margin-top: 24px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .segmen-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 80px;
+    }
+    .segmen-item label {
+      font-size: 0.85rem;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+    .segmen-item input {
+      width: 80px;
+      text-align: center;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <h1>🛠️ Admin Score Board - SSC 2026</h1>
+
+  <div class="control">
+    <label>Jumlah Kelompok:</label>
+    <input type="number" id="jumlah" min="1" max="10" value="3">
+    <button onclick="buatForm()">Buat Form</button>
+    <button onclick="resetSemua()">Reset Semua</button>
+  </div>
+
+  <div id="formArea"></div>
+
+  <h2>➡️ Link Tampilan per Kelompok</h2>
+  <div id="links"></div>
+
+  <div class="note">
+    💡 Bagikan link di bawah ke layar terpisah (HP, proyektor, dll).<br>
+    Skor otomatis update saat Anda ubah dari sini.<br>
+    Pastikan server berjalan di <code>http://localhost:8000</code>.
+  </div>
+
+  <script>
+    let teams = [];
+
+    async function loadTeams() {
+      try {
+        const res = await fetch('/api/teams');
+        if (res.ok) {
+          teams = await res.json();
+        } else {
+          teams = [];
+        }
+      } catch (e) {
+        teams = [];
+        console.warn("Peringatan: Gagal terhubung ke server. Pastikan server jalan.");
+      }
+      const n = teams.length > 0 ? teams.length : parseInt(document.getElementById('jumlah').value) || 3;
+      document.getElementById('jumlah').value = n;
+      buatForm();
+    }
+
+    async function saveTeams() {
+      try {
+        await fetch('/api/teams', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(teams)
+        });
+        generateLinks();
+      } catch (e) {
+        alert("❌ Gagal menyimpan data!\nPastikan server berjalan di port 8000.");
+        console.error("Error:", e);
+      }
+    }
+
+    function buatForm() {
+      const n = parseInt(document.getElementById('jumlah').value) || 3;
+      let html = '<h2>Masukkan Nama & Skor per Segmen</h2>';
+      const segmenNames = ["Segmen 1", "Segmen 2", "Segmen 3", "Segmen 4"];
+
+      for (let i = 0; i < n; i++) {
+        const team = teams[i] || { 
+          nama: `Tim ${i+1}`, 
+          segmen: { segmen1: 0, segmen2: 0, segmen3: 0, segmen4: 0 } 
+        };
+
+        html += `
+          <div class="team-row">
+            <input type="text" placeholder="Nama tim" value="${team.nama}" class="nama" style="width: 100%; margin-bottom: 12px;" />
+            <div style="display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; width: 100%;">
+        `;
+
+        for (let s = 1; s <= 4; s++) {
+          const key = `segmen${s}`;
+          const val = team.segmen[key] || 0;
+          html += `
+            <div class="segmen-item">
+              <label>${segmenNames[s-1]}</label>
+              <input type="number" value="${val}" data-team="${i}" data-segmen="${key}" class="skor-segmen" min="0" />
+            </div>
+          `;
+        }
+
+        html += `
+            </div>
+            <div style="margin-top: 14px; text-align: center;">
+              <button type="button" onclick="updateSegmen(${i}, 'segmen1', 5)">+5 S1</button>
+              <button type="button" onclick="updateSegmen(${i}, 'segmen2', 5)">+5 S2</button>
+              <button type="button" onclick="updateSegmen(${i}, 'segmen3', 5)">+5 S3</button>
+              <button type="button" onclick="updateSegmen(${i}, 'segmen4', 5)">+5 S4</button>
+            </div>
+          </div>
+        `;
+      }
+
+      html += `<div style="text-align: center; margin-top: 20px;"><button onclick="simpanTim()">💾 Simpan & Update Link</button></div>`;
+      document.getElementById('formArea').innerHTML = html;
+      generateLinks();
+    }
+
+    function updateSegmen(teamIndex, segmenKey, delta) {
+      const input = document.querySelector(`.skor-segmen[data-team="${teamIndex}"][data-segmen="${segmenKey}"]`);
+      if (input) {
+        let val = parseInt(input.value) || 0;
+        input.value = Math.max(0, val + delta);
+        simpanTim();
+      }
+    }
+
+    function simpanTim() {
+      const namaInputs = document.querySelectorAll('.nama');
+      teams = [];
+      const n = namaInputs.length;
+
+      for (let i = 0; i < n; i++) {
+        const nama = (namaInputs[i].value || `Tim ${i+1}`).trim() || `Tim ${i+1}`;
+        const segmen = {};
+        for (let s = 1; s <= 4; s++) {
+          const key = `segmen${s}`;
+          const input = document.querySelector(`.skor-segmen[data-team="${i}"][data-segmen="${key}"]`);
+          segmen[key] = parseInt(input?.value) || 0;
+        }
+        const total = segmen.segmen1 + segmen.segmen2 + segmen.segmen3 + segmen.segmen4;
+        teams.push({ nama, segmen, total });
+      }
+
+      saveTeams(); // Kirim ke server
+    }
+
+    function generateLinks() {
+      const baseUrl = window.location.origin;
+      let linksHtml = '';
+      teams.forEach((team) => {
+        const encodedName = encodeURIComponent(team.nama);
+        const url = `${baseUrl}/display.html?team=${encodedName}`;
+        linksHtml += `<div style="margin: 8px 0;"><strong>${team.nama}:</strong> <a href="${url}" target="_blank" style="color: #38bdf8;">${url}</a></div>`;
+      });
+      document.getElementById('links').innerHTML = linksHtml;
+    }
+
+    function resetSemua() {
+      if (confirm('⚠️ Yakin ingin reset semua data? Tindakan ini tidak bisa dikembalikan.')) {
+        teams = [];
+        const n = parseInt(document.getElementById('jumlah').value) || 3;
+        // Isi ulang dengan data kosong
+        for (let i = 0; i < n; i++) {
+          teams.push({
+            nama: `Tim ${i+1}`,
+            segmen: { segmen1: 0, segmen2: 0, segmen3: 0, segmen4: 0 },
+            total: 0
+          });
+        }
+        saveTeams();
+      }
+    }
+
+    // Load data saat halaman pertama kali dibuka
+    loadTeams();
+  </script>
+</body>
+</html>

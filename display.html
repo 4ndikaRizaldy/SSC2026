@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Score Display</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #0f172a;
+      color: white;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Header */
+    header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      box-sizing: border-box;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(4px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    header img {
+      height: 36px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    header .school {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #10b981;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header .event .subtitle {
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    header .event .title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #facc15;
+    }
+
+    /* Konten Utama */
+    .score-container {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      height: 100vh;
+      padding-top: 80px;
+      padding-bottom: 60px;
+      box-sizing: border-box;
+    }
+
+    .team-name {
+      font-size: clamp(1.5rem, 5vw, 2.5rem);
+      margin-bottom: 20px;
+      opacity: 0.9;
+    }
+
+    /* Segmen kecil */
+    .segments {
+      margin: 20px 0;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .segmen-item {
+      text-align: center;
+      min-width: 80px;
+    }
+
+    .segmen-item .label {
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    .segmen-item .value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #facc15;
+      font-family: 'Courier New', monospace;
+    }
+
+    /* Total besar */
+    .total-score {
+      font-size: clamp(3rem, 15vw, 6rem);
+      font-weight: 800;
+      color: #10b981;
+      text-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+    }
+
+    /* Tombol Fullscreen */
+    .fullscreen-btn {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: rgba(0, 0, 0, 0.4);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      z-index: 1000;
+      backdrop-filter: blur(2px);
+    }
+
+    .fullscreen-btn:hover {
+      background: rgba(0, 0, 0, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="school">
+      <img src="smksnh.png" alt="Logo SMKSKU" onerror="this.style.display='none'">
+      <span>SMKSKU</span>
+    </div>
+    <div class="event">
+      <div class="subtitle">Smart Student Competition</div>
+      <div class="title">SSC 2026</div>
+    </div>
+  </header>
+
+  <!-- Konten Skor -->
+  <div class="score-container">
+    <div class="team-name" id="teamName">Memuat...</div>
+    
+    <div class="segments" id="segments"></div>
+    
+    <div class="total-score" id="totalScore">0</div>
+  </div>
+
+  <!-- Tombol Fullscreen (di akhir) -->
+  <button class="fullscreen-btn" onclick="requestFullscreenMode()">⛶ Fullscreen</button>
+
+  <script>
+    // === FULLSCREEN ===
+    let fullscreenAttempted = false;
+
+    function requestFullscreenMode() {
+      const elem = document.documentElement;
+      if (elem.requestFullscreen) return elem.requestFullscreen();
+      if (elem.webkitRequestFullscreen) return elem.webkitRequestFullscreen();
+      if (elem.msRequestFullscreen) return elem.msRequestFullscreen();
+    }
+
+    function tryAutoFullscreen() {
+      if (fullscreenAttempted) return;
+      fullscreenAttempted = true;
+      if (!/Android|iPhone|iPad|IEMobile/i.test(navigator.userAgent)) {
+        requestFullscreenMode().catch(() => {});
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', tryAutoFullscreen);
+    } else {
+      tryAutoFullscreen();
+    }
+
+    // === DATA & UPDATE ===
+    const urlParams = new URLSearchParams(window.location.search);
+    const teamName = decodeURIComponent(urlParams.get('team') || 'Tim Tidak Dikenal');
+    document.getElementById('teamName').textContent = teamName;
+
+    async function updateScore() {
+      try {
+        const res = await fetch('/api/teams');
+        const data = await res.json();
+        const team = data.find(t => t.nama === teamName);
+
+        if (team) {
+          document.getElementById('totalScore').textContent = team.total;
+
+          let html = '';
+          const labels = ["Segmen 1", "Segmen 2", "Segmen 3", "Segmen 4"];
+          for (let i = 1; i <= 4; i++) {
+            const key = `segmen${i}`;
+            html += `
+              <div class="segmen-item">
+                <div class="label">${labels[i-1]}</div>
+                <div class="value">${team.segmen[key] || 0}</div>
+              </div>
+            `;
+          }
+          document.getElementById('segments').innerHTML = html;
+        } else {
+          document.getElementById('totalScore').textContent = '–';
+          document.getElementById('segments').innerHTML = '';
+        }
+      } catch (e) {
+        document.getElementById('totalScore').textContent = '⚠️';
+        document.getElementById('segments').innerHTML = '';
+      }
+    }
+
+    updateScore();
+    setInterval(updateScore, 500);
+  </script>
+</body>
+</html>
