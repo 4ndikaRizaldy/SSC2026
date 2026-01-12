@@ -50,5 +50,5 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == '__main__':
     print("🚀 Server berjalan di http://localhost:8000")
-    print("➡️ Buka http://localhost:8000/admin.html untuk mulai")
+    print("➡️ Buka http://192.168.10.133:8000/admin.html untuk mulai")
     HTTPServer(('0.0.0.0', 8000), Handler).serve_forever()

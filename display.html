@@ -25,38 +25,55 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 16px 24px;
+      padding: 14px 24px;
       box-sizing: border-box;
       z-index: 20;
-      background: rgba(15, 23, 42, 0.7);
-      backdrop-filter: blur(4px);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     }
 
-    header img {
-      height: 36px;
-      width: auto;
-      object-fit: contain;
-    }
-
-    header .school {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #10b981;
+    .logo-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
-    header .event .subtitle {
-      font-size: 0.9rem;
-      opacity: 0.8;
+    .logo-group img {
+      height: 42px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
     }
 
-    header .event .title {
-      font-size: 1.2rem;
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .school-name {
+      font-size: 1.15rem;
       font-weight: 700;
-      color: #facc15;
+      color: #10b981;
+      letter-spacing: 0.5px;
+    }
+
+    .event-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #facc0f;
+      text-shadow: 0 0 8px rgba(250, 204, 21, 0.4);
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      opacity: 0.8;
+      margin-top: -2px;
     }
 
     .score-container {
@@ -66,83 +83,80 @@
       align-items: center;
       text-align: center;
       height: 100vh;
-      padding-top: 80px;
-      padding-bottom: 60px;
+      padding-top: 90px;
+      padding-bottom: 70px;
       box-sizing: border-box;
     }
 
     .team-name {
-      font-size: clamp(1.5rem, 5vw, 2.5rem);
-      margin-bottom: 20px;
-      opacity: 0.9;
+      font-size: clamp(1.8rem, 6vw, 3rem);
+      margin-bottom: 12px;
+      opacity: 0.95;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
     }
 
-    .segments {
-      margin: 20px 0;
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .segmen-item {
-      text-align: center;
-      min-width: 80px;
-    }
-
-    .segmen-item .label {
-      font-size: 0.9rem;
-      opacity: 0.8;
-    }
-
-    .segmen-item .value {
-      font-size: 1.8rem;
-      font-weight: 700;
-      color: #facc15;
-      font-family: 'Courier New', monospace;
+    /* Nama segmen aktif */
+    .active-segmen {
+      font-size: clamp(1.2rem, 4vw, 1.8rem);
+      margin-bottom: 28px;
+      opacity: 0.85;
+      font-weight: 600;
+      color: #10b981;
     }
 
     .total-score {
-      font-size: clamp(3rem, 15vw, 6rem);
+      font-size: clamp(3.5rem, 18vw, 7rem);
       font-weight: 800;
-      text-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+      text-shadow: 0 0 16px rgba(250, 204, 21, 0.6);
+      color: #facc15;
+      margin-top: 10px;
+      line-height: 1;
     }
 
     .fullscreen-btn {
       position: fixed;
-      bottom: 16px;
-      right: 16px;
-      background: rgba(0, 0, 0, 0.4);
+      bottom: 18px;
+      right: 18px;
+      background: rgba(0, 0, 0, 0.45);
       color: white;
       border: none;
-      padding: 6px 12px;
-      border-radius: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       z-index: 1000;
-      backdrop-filter: blur(2px);
+      backdrop-filter: blur(3px);
+      transition: all 0.2s;
     }
 
     .fullscreen-btn:hover {
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.65);
+      transform: translateY(-1px);
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="school">
-      <img src="smksnh.png" alt="Logo SMKSKU" onerror="this.style.display='none'">
-      <span>SMKSKU</span>
+    <div class="logo-group">
+      <img src="smksnh.png" alt="Logo SMK Negeri 1 Hila" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="school-name">SMKS PLUS NURUL HAKIM KEDIRI</div>
+        <div class="subtitle">Yayasan Nurul Hakim Kediri</div>
+      </div>
     </div>
-    <div class="event">
-      <div class="subtitle">Smart Student Competition</div>
-      <div class="title">SSC 2026</div>
+
+    <div class="logo-group">
+      <div class="brand-text" style="text-align: right;">
+        <div class="subtitle">Smart Student Competition</div>
+        <div class="event-name">SSC 2026</div>
+      </div>
+      <img src="ssc2026.jpeg" alt="Logo SSC 2026" onerror="this.parentElement.style.display='none'">
     </div>
   </header>
 
   <div class="score-container">
     <div class="team-name" id="teamName">Memuat...</div>
-    <div class="segments" id="segments"></div>
+    <div class="active-segmen" id="segmenName">Menunggu segmen...</div>
     <div class="total-score" id="totalScore">0</div>
   </div>
 
@@ -162,7 +176,7 @@
       if (fullscreenAttempted) return;
       fullscreenAttempted = true;
       if (!/Android|iPhone|iPad|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
-        requestFullscreenMode().catch(() => {});
+        requestFullscreenMode().catch(() => { });
       }
     }
 
@@ -172,77 +186,115 @@
       tryAutoFullscreen();
     }
 
+    // Nama segmen sesuai dengan admin.html
+    const SEGMENT_NAMES = {
+      s1: "Absolute Matter",
+      s2: "Abbreviation Word Challenge",
+      s3: "Three Answer",
+      s4: "Fight Over",
+      total: "TOTAL SKOR",
+      all: "SEMUA SEGMENT"
+    };
+
+    /*
+      === OTOMATIS SESUAIKAN UKURAN FONT ===
+    */
+    function adjustFontSize() {
+      const totalScoreEl = document.getElementById('totalScore');
+      if (!totalScoreEl || !totalScoreEl.textContent) return;
+
+      totalScoreEl.style.fontSize = '';
+      totalScoreEl.style.whiteSpace = 'nowrap';
+
+      const container = totalScoreEl.parentElement;
+      const maxWidth = container.clientWidth * 0.95;
+      const maxHeight = container.clientHeight * 0.6;
+
+      let fontSize = 300;
+      totalScoreEl.style.fontSize = fontSize + 'px';
+
+      while (
+        (totalScoreEl.scrollWidth > maxWidth || totalScoreEl.scrollHeight > maxHeight) &&
+        fontSize > 24
+      ) {
+        fontSize -= 2;
+        totalScoreEl.style.fontSize = fontSize + 'px';
+      }
+    }
+
+    /*
+      === RENDER SKOR BERDASARKAN MODE ===
+      Tampilkan:
+        - Nama tim
+        - Nama segmen aktif
+        - Skor segmen aktif (atau total)
+    */
     function renderScoreByMode(team, mode) {
-      const urlParams = new URLSearchParams(window.location.search);
-      const teamName = decodeURIComponent(urlParams.get('team') || 'Tim');
+      const teamName = team?.nama || 'Tim Tidak Dikenal';
       document.getElementById('teamName').textContent = teamName;
 
-      const segLabels = ["Segmen 1", "Segmen 2", "Segmen 3", "Segmen 4"];
-      const segmentsEl = document.getElementById('segments');
-      const totalEl = document.getElementById('totalScore');
-
-      // Reset tampilan
-      segmentsEl.style.display = 'none';
-      totalEl.style.display = 'block';
-      totalEl.style.color = '#10b981';
-
-      // Fallback: tampilkan 0 jika data tidak ada
       const segmen = team?.segmen || { segmen1: 0, segmen2: 0, segmen3: 0, segmen4: 0 };
       const total = team?.total || 0;
 
-      switch(mode) {
+      // Tentukan nama segmen dan nilai yang ditampilkan
+      let segmenName = "Menunggu segmen...";
+      let scoreValue = 0;
+      let scoreColor = '#facc15';
+
+      switch (mode) {
         case 'total':
-          totalEl.textContent = total;
-          totalEl.style.color = '#10b981';
+          segmenName = SEGMENT_NAMES.total;
+          scoreValue = total;
+          scoreColor = '#10b981'; // Hijau untuk total
           break;
         case 's1':
         case 's2':
         case 's3':
         case 's4':
-          const idx = parseInt(mode.slice(1)) - 1;
-          const segKey = `segmen${idx + 1}`;
-          totalEl.textContent = segmen[segKey] || 0;
-          totalEl.style.color = '#facc15';
+          segmenName = SEGMENT_NAMES[mode] || `Segmen ${mode.slice(1)}`;
+          const segKey = `segmen${mode.slice(1)}`;
+          scoreValue = segmen[segKey] || 0;
+          scoreColor = '#facc15'; // Emas untuk segmen
           break;
         default: // 'all'
-          let html = '';
-          for (let i = 0; i < 4; i++) {
-            const key = `segmen${i+1}`;
-            html += `
-              <div class="segmen-item">
-                <div class="label">${segLabels[i]}</div>
-                <div class="value">${segmen[key] || 0}</div>
-              </div>
-            `;
-          }
-          segmentsEl.innerHTML = html;
-          segmentsEl.style.display = 'flex';
-          totalEl.textContent = total;
-          totalEl.style.color = '#10b981';
+          segmenName = SEGMENT_NAMES.all;
+          scoreValue = total;
+          scoreColor = '#10b981';
       }
+
+      document.getElementById('segmenName').textContent = segmenName;
+      document.getElementById('totalScore').textContent = scoreValue;
+      document.getElementById('totalScore').style.color = scoreColor;
+
+      setTimeout(adjustFontSize, 50);
     }
 
+    /*
+      === UPDATE REAL-TIME BERDASARKAN ID ===
+    */
     async function updateScore() {
       try {
-        // Ambil data
         const teamsRes = await fetch('/api/teams');
         const teams = teamsRes.ok ? await teamsRes.json() : [];
-        
+
         const modeRes = await fetch('/api/view-mode');
         const modeData = modeRes.ok ? await modeRes.json() : { mode: 'all' };
         const viewMode = modeData.mode || 'all';
 
-        // Cari tim
         const urlParams = new URLSearchParams(window.location.search);
-        const teamName = decodeURIComponent(urlParams.get('team') || 'Tim');
-        const team = teams.find(t => t.nama === teamName);
+        const idStr = urlParams.get('id');
+        const teamId = idStr ? parseInt(idStr, 10) : null;
+        const team = teamId !== null ? teams.find(t => t.id === teamId) : null;
 
         renderScoreByMode(team, viewMode);
       } catch (e) {
-        // Fallback total aman
         renderScoreByMode(null, 'total');
       }
     }
+
+    window.addEventListener('resize', () => {
+      setTimeout(adjustFontSize, 100);
+    });
 
     updateScore();
     setInterval(updateScore, 500);

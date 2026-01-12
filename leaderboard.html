@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leaderboard - SSC 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-body: #0f172a;
+      --bg-header: #020617;
+      --bg-card: #1e293b;
+      --text-light: #ffffff;
+      --accent-yellow: #facc15;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --winner: #f59e0b;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-body);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--bg-header);
+      padding: 16px 12px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    header h1 {
+      font-size: clamp(1.2rem, 4.5vw, 1.8rem);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .logo-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .logo-group img {
+      height: 36px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+
+    .score-list {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .score-item {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .score-item.winner {
+      background: linear-gradient(135deg, #1e293b, var(--winner));
+      color: #000;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+    }
+
+    .rank {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent-yellow);
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .team-info {
+      flex: 1;
+      margin: 0 12px;
+    }
+
+    .team-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .segments {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+
+    .seg {
+      background: rgba(16, 185, 129, 0.2);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .score-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      font-family: 'Courier New', monospace;
+      min-width: 60px;
+      text-align: center;
+      color: var(--accent-yellow);
+    }
+
+    /* Fullscreen button */
+    .fullscreen-btn {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: rgba(0, 0, 0, 0.4);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      z-index: 1000;
+    }
+
+    @media (max-width: 480px) {
+      .score-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .score-value {
+        align-self: center;
+        font-size: 2.2rem;
+      }
+      .rank {
+        align-self: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏆 SMART STUDENT COMPETITION 2026</h1>
+    <div class="logo-group">
+      <img src="smksnh.png" alt="SMKSKU" onerror="this.style.display='none'">
+      <img src="ssc2026.jpeg" alt="SSC 2026" onerror="this.style.display='none'">
+    </div>
+  </header>
+
+  <div class="score-list" id="scoreBoard"></div>
+  <button class="fullscreen-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+
+  <script>
+    let teams = [];
+
+    async function loadTeams() {
+      try {
+        const res = await fetch('/api/teams');
+        teams = res.ok ? await res.json() : [];
+        renderLeaderboard();
+      } catch (e) {
+        console.error("Gagal muat data:", e);
+        teams = [];
+        renderLeaderboard();
+      }
+    }
+
+    function renderLeaderboard() {
+      // Urutkan berdasarkan total (descending)
+      const sorted = [...teams].sort((a, b) => b.total - a.total);
+      const board = document.getElementById("scoreBoard");
+      board.innerHTML = "";
+
+      if (sorted.length === 0) {
+        board.innerHTML = `<div style="text-align:center; padding:40px; color:#64748b;">Belum ada data tim</div>`;
+        return;
+      }
+
+      const maxTotal = sorted[0]?.total || 0;
+
+      sorted.forEach((team, index) => {
+        const isWinner = team.total === maxTotal && maxTotal > 0;
+        const item = document.createElement("div");
+        item.className = `score-item ${isWinner ? 'winner' : ''}`;
+        
+        // Tampilkan segmen
+        const segHtml = Object.entries(team.segmen || {})
+          .map(([key, val]) => `<span class="seg">${val}</span>`)
+          .join('');
+
+        item.innerHTML = `
+          <div class="rank">${index + 1}</div>
+          <div class="team-info">
+            <div class="team-name">${team.nama}</div>
+            <div class="segments">${segHtml}</div>
+          </div>
+          <div class="score-value">${team.total}</div>
+        `;
+        board.appendChild(item);
+      });
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => console.warn("Gagal fullscreen"));
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+
+    // Load pertama kali & update tiap 1 detik
+    loadTeams();
+    setInterval(loadTeams, 1000);
+
+    // Auto-fullscreen di desktop
+    if (!/Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      setTimeout(() => {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }, 1000);
+    }
+  </script>
+</body>
+</html>
