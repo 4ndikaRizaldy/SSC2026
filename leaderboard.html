@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Leaderboard - SSC 2026</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/ssc-shared.css" />
   <style>
     * {
       box-sizing: border-box;
@@ -18,230 +21,352 @@
       --bg-card: #1e293b;
       --text-light: #ffffff;
       --accent-yellow: #facc15;
-      --success: #22c55e;
+      --success: #10b981;
       --danger: #ef4444;
-      --winner: #f59e0b;
+      --gold: #ffd700;
+      --silver: #cbd5e1;
+      --bronze: #cd7f32;
     }
 
     body {
       font-family: 'Poppins', sans-serif;
-      background: var(--bg-body);
+      background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 70%, #020617 100%);
       color: var(--text-light);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      padding-bottom: 85px;
     }
 
+    /* === HEADER BRANDING === */
     header {
-      background: var(--bg-header);
-      padding: 16px 12px;
-      text-align: center;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
-    }
-
-    header h1 {
-      font-size: clamp(1.2rem, 4.5vw, 1.8rem);
-      font-weight: 700;
-      margin-bottom: 12px;
+      background: rgba(2, 6, 23, 0.9);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
     }
 
     .logo-group {
       display: flex;
-      justify-content: center;
       align-items: center;
       gap: 12px;
-      margin-top: 8px;
     }
 
     .logo-group img {
-      height: 36px;
+      height: 42px;
       width: auto;
       object-fit: contain;
-      border-radius: 4px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .school-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #10b981;
+      letter-spacing: 0.5px;
+    }
+
+    .event-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #facc15;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.4);
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    /* === LEADERBOARD CONTAINER === */
+    .board-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      width: 100%;
+      flex: 1;
+    }
+
+    .board-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .board-title {
+      font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, #ffffff 40%, var(--accent-yellow) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .board-subtitle {
+      font-size: 0.9rem;
+      color: #94a3b8;
     }
 
     .score-list {
-      flex: 1;
-      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      max-width: 600px;
-      margin: 0 auto;
-      width: 100%;
+      gap: 14px;
     }
 
     .score-item {
-      background: var(--bg-card);
-      border-radius: 12px;
-      padding: 14px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 16px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-      transition: all 0.3s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       position: relative;
       overflow: hidden;
     }
 
-    .score-item.winner {
-      background: linear-gradient(135deg, #1e293b, var(--winner));
-      color: #000;
-      box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+    .score-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
     }
 
-    .rank {
-      font-size: 1.4rem;
-      font-weight: 800;
+    /* Juara 1 Gold Highlight */
+    .score-item.rank-1 {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(218, 165, 32, 0.25));
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 25px rgba(255, 215, 0, 0.25);
+    }
+
+    .score-item.rank-2 {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(203, 213, 225, 0.18));
+      border: 1.5px solid var(--silver);
+    }
+
+    .score-item.rank-3 {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(205, 127, 50, 0.2));
+      border: 1.5px solid var(--bronze);
+    }
+
+    .rank-badge {
+      font-size: 1.5rem;
+      font-weight: 900;
+      min-width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.08);
       color: var(--accent-yellow);
-      min-width: 40px;
-      text-align: center;
+    }
+
+    .rank-1 .rank-badge {
+      background: linear-gradient(135deg, #ffd700, #b8860b);
+      color: #0f172a;
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.5);
+    }
+
+    .rank-2 .rank-badge {
+      background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+      color: #0f172a;
+    }
+
+    .rank-3 .rank-badge {
+      background: linear-gradient(135deg, #cd7f32, #8b4513);
+      color: #ffffff;
     }
 
     .team-info {
       flex: 1;
-      margin: 0 12px;
+      margin: 0 16px;
+      overflow: hidden;
     }
 
     .team-name {
-      font-size: 1.1rem;
-      font-weight: 600;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .segments {
       display: flex;
-      gap: 8px;
-      margin-top: 4px;
-      font-size: 0.85rem;
-      opacity: 0.8;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.8rem;
+      flex-wrap: wrap;
     }
 
     .seg {
-      background: rgba(16, 185, 129, 0.2);
-      padding: 2px 6px;
-      border-radius: 4px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .seg strong {
+      color: #10b981;
+      font-family: 'Courier New', monospace;
     }
 
     .score-value {
-      font-size: 1.8rem;
-      font-weight: 800;
+      font-size: clamp(2rem, 5vw, 2.6rem);
+      font-weight: 900;
       font-family: 'Courier New', monospace;
-      min-width: 60px;
-      text-align: center;
+      min-width: 90px;
+      text-align: right;
       color: var(--accent-yellow);
+      text-shadow: 0 0 16px rgba(250, 204, 21, 0.3);
     }
 
-    /* Fullscreen button */
-    .fullscreen-btn {
-      position: fixed;
-      bottom: 16px;
-      right: 16px;
-      background: rgba(0, 0, 0, 0.4);
-      color: white;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      z-index: 1000;
+    .rank-1 .score-value {
+      color: #ffd700;
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 600px) {
       .score-item {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
+        padding: 12px 14px;
+      }
+      .team-name {
+        font-size: 1.05rem;
       }
       .score-value {
-        align-self: center;
-        font-size: 2.2rem;
+        font-size: 1.8rem;
       }
-      .rank {
-        align-self: center;
+      .rank-badge {
+        font-size: 1.2rem;
+        min-width: 38px;
+        height: 38px;
       }
     }
   </style>
 </head>
 <body>
+
+  <!-- HEADER BRANDING -->
   <header>
-    <h1>🏆 SMART STUDENT COMPETITION 2026</h1>
     <div class="logo-group">
-      <img src="smksnh.png" alt="SMKSKU" onerror="this.style.display='none'">
-      <img src="ssc2026.jpeg" alt="SSC 2026" onerror="this.style.display='none'">
+      <img src="smksnh.png" alt="Logo SMK" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="school-title">SMKS PLUS NURUL HAKIM KEDIRI</div>
+        <div class="subtitle">Yayasan Nurul Hakim Kediri</div>
+      </div>
+    </div>
+    
+    <div class="logo-group">
+      <div class="brand-text" style="text-align: right;">
+        <div class="subtitle">Smart Student Competition</div>
+        <div class="event-title">SSC 2026</div>
+      </div>
+      <img src="ssc2026.jpeg" alt="Logo SSC 2026" onerror="this.parentElement.style.display='none'">
     </div>
   </header>
 
-  <div class="score-list" id="scoreBoard"></div>
-  <button class="fullscreen-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+  <!-- LEADERBOARD CONTENT -->
+  <main class="board-container">
+    <div class="board-header">
+      <h1 class="board-title">🏆 KLASEMEN SEMENTARA</h1>
+      <p class="board-subtitle" id="compModeSubtitle">Memuat tahap kompetisi...</p>
+    </div>
 
+    <div class="score-list" id="scoreBoard">
+      <div style="text-align: center; padding: 40px; color: #64748b;">Memuat data klasemen...</div>
+    </div>
+  </main>
+
+  <script src="/static/ssc-nav.js"></script>
   <script>
     let teams = [];
+    let competitionMode = 'reguler';
 
-    async function loadTeams() {
+    async function loadLeaderboardData() {
       try {
-        const res = await fetch('/api/teams');
-        teams = res.ok ? await res.json() : [];
-        renderLeaderboard();
+        const [teamsRes, compRes] = await Promise.all([
+          fetch('/api/teams'),
+          fetch('/api/competition-mode')
+        ]);
+
+        if (compRes.ok) {
+          const compData = await compRes.json();
+          competitionMode = compData.mode || 'reguler';
+          document.getElementById('compModeSubtitle').textContent = 
+            competitionMode === 'final' ? 'Tahap Final (3 Segmen Penentuan)' : 'Tahap Reguler (4 Segmen Perlombaan)';
+        }
+
+        if (teamsRes.ok) {
+          teams = await teamsRes.json();
+          renderLeaderboard();
+        }
       } catch (e) {
-        console.error("Gagal muat data:", e);
-        teams = [];
-        renderLeaderboard();
+        console.warn("Gagal memuat data klasemen:", e);
       }
     }
 
     function renderLeaderboard() {
-      // Urutkan berdasarkan total (descending)
-      const sorted = [...teams].sort((a, b) => b.total - a.total);
+      const sorted = [...teams].sort((a, b) => (b.total || 0) - (a.total || 0));
       const board = document.getElementById("scoreBoard");
       board.innerHTML = "";
 
       if (sorted.length === 0) {
-        board.innerHTML = `<div style="text-align:center; padding:40px; color:#64748b;">Belum ada data tim</div>`;
+        board.innerHTML = `<div style="text-align: center; padding: 40px; color: #64748b; font-size: 1.1rem;">Belum ada data tim yang terdaftar.</div>`;
         return;
       }
 
-      const maxTotal = sorted[0]?.total || 0;
+      const segNames = competitionMode === 'final'
+        ? ["S1 (Absolute)", "S2 (Lucky No)", "S3 (Final Fight)"]
+        : ["S1", "S2", "S3", "S4"];
 
       sorted.forEach((team, index) => {
-        const isWinner = team.total === maxTotal && maxTotal > 0;
+        const rank = index + 1;
         const item = document.createElement("div");
-        item.className = `score-item ${isWinner ? 'winner' : ''}`;
+        item.className = `score-item ${rank <= 3 ? `rank-${rank}` : ''}`;
         
-        // Tampilkan segmen
-        const segHtml = Object.entries(team.segmen || {})
-          .map(([key, val]) => `<span class="seg">${val}</span>`)
-          .join('');
+        let segHtml = '';
+        const segObj = team.segmen || {};
+        const count = competitionMode === 'final' ? 3 : 4;
+
+        for (let s = 1; s <= count; s++) {
+          const val = segObj[`segmen${s}`] || 0;
+          const label = segNames[s - 1] || `S${s}`;
+          segHtml += `<span class="seg">${label}: <strong>${val}</strong></span>`;
+        }
+
+        const medalIcon = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
 
         item.innerHTML = `
-          <div class="rank">${index + 1}</div>
+          <div class="rank-badge">${medalIcon}</div>
           <div class="team-info">
             <div class="team-name">${team.nama}</div>
             <div class="segments">${segHtml}</div>
           </div>
-          <div class="score-value">${team.total}</div>
+          <div class="score-value">${team.total || 0}</div>
         `;
         board.appendChild(item);
       });
     }
 
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(err => console.warn("Gagal fullscreen"));
-      } else if (document.exitFullscreen) {
-        document.exitFullscreen();
-      }
-    }
-
-    // Load pertama kali & update tiap 1 detik
-    loadTeams();
-    setInterval(loadTeams, 1000);
-
-    // Auto-fullscreen di desktop
-    if (!/Android|iPhone|iPad/i.test(navigator.userAgent)) {
-      setTimeout(() => {
-        document.documentElement.requestFullscreen().catch(() => {});
-      }, 1000);
-    }
+    loadLeaderboardData();
+    setInterval(loadLeaderboardData, 1000);
   </script>
 </body>
 </html>

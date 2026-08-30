@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSC 2026 - Pusat Kendali Sistem Terpadu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/ssc-shared.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 70%, #020617 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 90px;
+      overflow-x: hidden;
+    }
+
+    /* === HEADER BRANDING === */
+    .portal-header {
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand-left, .brand-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      height: 48px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand-text-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #10b981;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-text-sub {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    .event-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #facc15;
+      text-shadow: 0 0 12px rgba(250, 204, 21, 0.5);
+      letter-spacing: 1px;
+      text-align: right;
+    }
+
+    /* === CONTAINER & HERO === */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px 20px;
+      width: 100%;
+    }
+
+    .hero-banner {
+      text-align: center;
+      padding: 30px 20px;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at center, rgba(16, 185, 129, 0.12) 0%, transparent 60%);
+      pointer-events: none;
+      animation: pulseGlow 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(0.9); opacity: 0.5; }
+      100% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #10b981;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #ffffff 30%, #facc15 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+      color: #94a3b8;
+      max-width: 700px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* === STATUS STATS BAR === */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 35px;
+    }
+
+    .stat-card {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(250, 204, 21, 0.4);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      background: rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .stat-info {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* === MODULES GRID === */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px;
+      margin-bottom: 40px;
+    }
+
+    .module-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 20px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .module-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, #10b981, #facc15);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .module-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(250, 204, 21, 0.4);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 25px rgba(250, 204, 21, 0.15);
+    }
+
+    .module-card:hover::before {
+      opacity: 1;
+    }
+
+    .module-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .module-icon-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .module-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #94a3b8;
+    }
+
+    .module-badge.primary {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #10b981;
+    }
+
+    .module-badge.accent {
+      background: rgba(250, 204, 21, 0.2);
+      border-color: rgba(250, 204, 21, 0.4);
+      color: #facc15;
+    }
+
+    .module-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .module-desc {
+      font-size: 0.88rem;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin-bottom: 22px;
+      flex: 1;
+    }
+
+    .module-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .btn-main:hover {
+      background: linear-gradient(135deg, #0da271, #047857);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.5);
+    }
+
+    .btn-icon-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 1.1rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-icon-action:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.05);
+    }
+
+    /* === QUICK LAUNCH BAR === */
+    .quick-launch-card {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.85), rgba(2, 6, 23, 0.95));
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      border-radius: 20px;
+      padding: 24px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .quick-launch-text h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #facc15;
+      margin-bottom: 4px;
+    }
+
+    .quick-launch-text p {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    .quick-launch-buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* FOOTER */
+    .portal-footer {
+      text-align: center;
+      padding: 20px;
+      color: #64748b;
+      font-size: 0.82rem;
+      margin-top: auto;
+    }
+
+    @media (max-width: 768px) {
+      .portal-header {
+        padding: 12px 16px;
+      }
+      .brand-text-title, .event-title {
+        font-size: 1rem;
+      }
+      .quick-launch-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .quick-launch-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER BRANDING -->
+  <header class="portal-header">
+    <div class="brand-left">
+      <img src="smksnh.png" alt="Logo SMK" class="brand-logo" onerror="this.style.display='none'">
+      <div>
+        <div class="brand-text-title">SMKS PLUS NURUL HAKIM KEDIRI</div>
+        <div class="brand-text-sub">Yayasan Nurul Hakim Lombok Barat</div>
+      </div>
+    </div>
+    <div class="brand-right">
+      <div>
+        <div class="brand-text-sub">Smart Student Competition</div>
+        <div class="event-title">SSC 2026</div>
+      </div>
+      <img src="ssc2026.jpeg" alt="Logo SSC" class="brand-logo" onerror="this.parentElement.style.display='none'">
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="container">
+    
+    <!-- HERO BANNER -->
+    <section class="hero-banner">
+      <div class="hero-badge">
+        <span>⚡</span> SISTEM TERINTEGRASI PUSAT
+      </div>
+      <h1 class="hero-title">Pusat Kendali Perlombaan SSC 2026</h1>
+      <p class="hero-desc">
+        Akses cepat seluruh modul lomba cerdas cermat: Penilaian skor tim, klasemen leaderboard, waktu lomba, lucky number wordwall, panggung podium juara, dan monitor meja peserta.
+      </p>
+    </section>
+
+    <!-- SYSTEM STATS OVERVIEW -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="color: #10b981;">🌐</div>
+        <div class="stat-info">
+          <div class="stat-label">Akses Jaringan LAN</div>
+          <div class="stat-value" id="netIpDisplay">Memuat IP...</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="color: #facc15;">👥</div>
+        <div class="stat-info">
+          <div class="stat-label">Jumlah Tim Aktif</div>
+          <div class="stat-value" id="teamsCountDisplay">0 Tim Terdaftar</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="color: #38bdf8;">🏆</div>
+        <div class="stat-info">
+          <div class="stat-label">Pemimpin Klasemen</div>
+          <div class="stat-value" id="topLeaderDisplay">-</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="color: #f43f5e;">⚙️</div>
+        <div class="stat-info">
+          <div class="stat-label">Tahap / Mode Lomba</div>
+          <div class="stat-value" id="compModeDisplay">Reguler (4 Segmen)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION TITLE -->
+    <div class="section-header">
+      <h2 class="section-title">
+        <span>📦</span> Modul & Layar Perlombaan
+      </h2>
+      <span style="color: #94a3b8; font-size: 0.85rem; font-weight: 500;">Pilih modul untuk membuka</span>
+    </div>
+
+    <!-- MODULE CARDS GRID -->
+    <section class="modules-grid">
+
+      <!-- 1. ADMIN PANEL -->
+      <article class="module-card">
+        <div class="module-head">
+          <div class="module-icon-box" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">🎛️</div>
+          <span class="module-badge primary">Operator & Juri</span>
+        </div>
+        <h3 class="module-title">Admin Panel & Penilaian</h3>
+        <p class="module-desc">
+          Kelola nama tim, input dan manipulasi nilai tiap segmen secara real-time, pilih mode reguler/final, kontrol layar proyektor, dan ekspor skor ke Excel.
+        </p>
+        <div class="module-actions">
+          <a href="/admin.html" class="btn-main">
+            <span>Buka Panel Admin</span> <span>➔</span>
+          </a>
+          <a href="/admin.html" target="_blank" class="btn-icon-action" title="Buka di Tab Baru">⧉</a>
+        </div>
+      </article>
+
+      <!-- 2. LEADERBOARD -->
+      <article class="module-card">
+        <div class="module-head">
+          <div class="module-icon-box" style="background: rgba(250, 204, 21, 0.15); color: #facc15;">📊</div>
+          <span class="module-badge accent">Layar Proyektor</span>
+        </div>
+        <h3 class="module-title">Leaderboard / Klasemen</h3>
+        <p class="module-desc">
+          Tampilan layar proyektor panggung yang memvisualisasikan peringkat tim secara otomatis berdasarkan akumulasi total skor terkini.
+        </p>
+        <div class="module-actions">
+          <a href="/leaderboard.html" class="btn-main" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+            <span>Buka Leaderboard</span> <span>➔</span>
+          </a>
+          <a href="/leaderboard.html" target="_blank" class="btn-icon-action" title="Buka di Tab Baru">⧉</a>
+        </div>
+      </article>
+
+      <!-- 3. TIMER -->
+      <article class="module-card">
+        <div class="module-head">
+          <div class="module-icon-box" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">⏱️</div>
+          <span class="module-badge">Pengatur Waktu</span>
+        </div>
+        <h3 class="module-title">Timer & Stopwatch Lomba</h3>
+        <p class="module-desc">
+          Countdown timer dengan preset waktu cerdas cermat (15d, 30d, 45d, 60d, 90d), animasi progress bar warna-warni, dan efek suara buzzer otomatis saat waktu habis.
+        </p>
+        <div class="module-actions">
+          <a href="/timer.html" class="btn-main" style="background: linear-gradient(135deg, #0284c7, #0369a1);">
+            <span>Buka Timer</span> <span>➔</span>
+          </a>
+          <a href="/timer.html" target="_blank" class="btn-icon-action" title="Buka di Tab Baru">⧉</a>
+        </div>
+      </article>
+
+      <!-- 4. WORDWALL (LUCKY NUMBER) -->
+      <article class="module-card">
+        <div class="module-head">
+          <div class="module-icon-box" style="background: rgba(244, 63, 94, 0.15); color: #f43f5e;">🎯</div>
+          <span class="module-badge">Segmen Game</span>
+        </div>
+        <h3 class="module-title">Lucky Number (Wordwall)</h3>
+        <p class="module-desc">
+          Papan interaktif 25 nomor berkartu putar (flip card) untuk segmen tebak soal berhadiah, dilengkapi pop-up gambar soal Arab dan Pengetahuan Umum.
+        </p>
+        <div class="module-actions">
+          <a href="/wordwall.html" class="btn-main" style="background: linear-gradient(135deg, #e11d48, #be123c);">
+            <span>Buka Lucky Number</span> <span>➔</span>
+          </a>
+          <a href="/wordwall.html" target="_blank" class="btn-icon-action" title="Buka di Tab Baru">⧉</a>
+        </div>
+      </article>
+
+      <!-- 5. PENGUMUMAN JUARA -->
+      <article class="module-card">
+        <div class="module-head">
+          <div class="module-icon-box" style="background: rgba(234, 179, 8, 0.15); color: #eab308;">🏆</div>
+          <span class="module-badge accent">Seremoni Akhir</span>
+        </div>
+        <h3 class="module-title">Panggung Podium Juara</h3>
+        <p class="module-desc">
+          Layar penutupan seremoni megah untuk mengumumkan Juara 1, 2, dan 3 dengan kontrol reveal bertahap per podium, animasi confetti, dan kembang api spektakuler.
+        </p>
+        <div class="module-actions">
+          <a href="/juara.html" class="btn-main" style="background: linear-gradient(135deg, #ca8a04, #a16207);">
+            <span>Buka Panggung Juara</span> <span>➔</span>
+          </a>
+          <a href="/juara.html" target="_blank" class="btn-icon-action" title="Buka di Tab Baru">⧉</a>
+        </div>
+      </article>
+
+      <!-- 6. DISPLAY TIM -->
+      <article class="module-card">
+        <div class="module-head">
+          <div class="module-icon-box" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;">📺</div>
+          <span class="module-badge">Layar Peserta</span>
+        </div>
+        <h3 class="module-title">Monitor Display Tim</h3>
+        <p class="module-desc">
+          Layar display nilai individual untuk diletakkan di meja masing-masing tim atau monitor panggung peserta dengan auto-fit font super besar.
+        </p>
+        <div class="module-actions">
+          <a href="/display.html" class="btn-main" style="background: linear-gradient(135deg, #9333ea, #7e22ce);">
+            <span>Buka Display Tim</span> <span>➔</span>
+          </a>
+          <a href="/display.html" target="_blank" class="btn-icon-action" title="Buka di Tab Baru">⧉</a>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- QUICK LAUNCH ACTIONS -->
+    <section class="quick-launch-card">
+      <div class="quick-launch-text">
+        <h3>⚡ Peluncur Cepat Perlombaan</h3>
+        <p>Buka modul penting secara bersamaan di jendela terpisah untuk perlombaan langsung.</p>
+      </div>
+      <div class="quick-launch-buttons">
+        <button class="btn-secondary" onclick="openAllDisplays()">
+          <span>📺</span> Buka Semua Layar Tim
+        </button>
+        <button class="btn-secondary" onclick="window.open('/admin.html', '_blank'); window.open('/leaderboard.html', '_blank');">
+          <span>🚀</span> Buka Admin + Leaderboard
+        </button>
+        <button class="btn-secondary" onclick="window.open('/timer.html', '_blank'); window.open('/wordwall.html', '_blank');">
+          <span>⏱️</span> Buka Timer + Lucky Number
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="portal-footer">
+    Smart Student Competition &copy; 2026 &bull; SMKS Plus Nurul Hakim Kediri &bull; Sistem Terpadu Terintegrasi
+  </footer>
+
+  <script src="/static/ssc-nav.js"></script>
+  <script>
+    let currentTeams = [];
+
+    async function fetchSystemStats() {
+      try {
+        const [infoRes, teamsRes] = await Promise.all([
+          fetch('/api/system-info'),
+          fetch('/api/teams')
+        ]);
+
+        if (infoRes.ok) {
+          const info = await infoRes.json();
+          document.getElementById('netIpDisplay').textContent = `http://${info.ip}:${info.port}`;
+          document.getElementById('compModeDisplay').textContent = info.competition_mode === 'final' ? 'Final (3 Segmen)' : 'Reguler (4 Segmen)';
+        }
+
+        if (teamsRes.ok) {
+          currentTeams = await teamsRes.json();
+          const count = currentTeams.length;
+          document.getElementById('teamsCountDisplay').textContent = `${count} Tim Terdaftar`;
+
+          if (count > 0) {
+            const sorted = [...currentTeams].sort((a, b) => (b.total || 0) - (a.total || 0));
+            const topTeam = sorted[0];
+            document.getElementById('topLeaderDisplay').textContent = `${topTeam.nama} (${topTeam.total || 0} Poin)`;
+          } else {
+            document.getElementById('topLeaderDisplay').textContent = 'Belum ada data';
+          }
+        }
+      } catch (e) {
+        console.warn('Gagal memuat status sistem:', e);
+        document.getElementById('netIpDisplay').textContent = window.location.host;
+      }
+    }
+
+    function openAllDisplays() {
+      if (!currentTeams || currentTeams.length === 0) {
+        window.open('/display.html?id=01', '_blank');
+        window.open('/display.html?id=02', '_blank');
+        window.open('/display.html?id=03', '_blank');
+      } else {
+        currentTeams.forEach(team => {
+          const idFormatted = String(team.id).padStart(2, '0');
+          window.open(`/display.html?id=${idFormatted}`, '_blank');
+        });
+      }
+    }
+
+    fetchSystemStats();
+    setInterval(fetchSystemStats, 2000);
+  </script>
+</body>
+</html>

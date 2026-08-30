@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "nama": "Regu A (Al-Fatih)",
+    "segmen": {
+      "segmen1": 100,
+      "segmen2": 200,
+      "segmen3": 300,
+      "segmen4": 100
+    },
+    "total": 700
+  },
+  {
+    "id": 2,
+    "nama": "Regu B (Salahuddin)",
+    "segmen": {
+      "segmen1": 200,
+      "segmen2": 100,
+      "segmen3": 400,
+      "segmen4": 0
+    },
+    "total": 700
+  },
+  {
+    "id": 3,
+    "nama": "Regu C (Thariq bin Ziyad)",
+    "segmen": {
+      "segmen1": 300,
+      "segmen2": 300,
+      "segmen3": 200,
+      "segmen4": 100
+    },
+    "total": 900
+  }
+]

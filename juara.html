@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Panggung Pengumuman Juara - SSC 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/ssc-shared.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-body: #0f172a;
+      --bg-header: #020617;
+      --bg-card: #1e293b;
+      --text-light: #ffffff;
+      --accent-yellow: #facc15;
+      --success: #10b981;
+      --danger: #ef4444;
+      --winner: #f59e0b;
+      --gold: #ffd700;
+      --silver: #cbd5e1;
+      --bronze: #cd7f32;
+      --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 70%, #020617 100%);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+      padding-bottom: 85px;
+    }
+
+    /* === HEADER BRANDING === */
+    header {
+      background: rgba(2, 6, 23, 0.9);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-group img {
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .school-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #10b981;
+      letter-spacing: 0.5px;
+    }
+
+    .event-name {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #facc15;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.4);
+    }
+
+    .main-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      z-index: 10;
+      width: 100%;
+    }
+
+    .announcement-title {
+      font-size: clamp(1.8rem, 6vw, 3rem);
+      font-weight: 900;
+      text-align: center;
+      margin: 15px 0 30px 0;
+      background: linear-gradient(to right, var(--gold), #ff8c00, var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 25px rgba(255, 215, 0, 0.4);
+      letter-spacing: -0.5px;
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 15px rgba(255, 215, 0, 0.3); }
+      to { text-shadow: 0 0 35px rgba(255, 215, 0, 0.7); }
+    }
+
+    .podium-container {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: clamp(10px, 2.5vw, 24px);
+      margin: 20px 0 30px 0;
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+    }
+
+    .podium-base {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      height: 20px;
+      background: linear-gradient(to right, #1e293b, #334155, #1e293b);
+      border-radius: 10px;
+      z-index: 1;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .podium {
+      width: clamp(95px, 22vw, 150px);
+      position: relative;
+      transition: var(--transition);
+      z-index: 5;
+    }
+
+    .podium.hidden {
+      opacity: 0.25;
+      transform: scale(0.92);
+    }
+
+    .podium-rank {
+      position: absolute;
+      width: 100%;
+      height: 38px;
+      top: -38px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2rem;
+      font-weight: 900;
+      color: white;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      z-index: 10;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .podium-3 .podium-rank { background: linear-gradient(to bottom, var(--bronze), #a0752d); }
+    .podium-2 .podium-rank { background: linear-gradient(to bottom, var(--silver), #94a3b8); color: #0f172a; }
+    .podium-1 .podium-rank { 
+      background: linear-gradient(to bottom, var(--gold), #daa520);
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+      color: #0f172a;
+    }
+
+    .podium-stand {
+      border-radius: 10px 10px 5px 5px;
+      position: relative;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px;
+      transition: var(--transition);
+    }
+
+    .podium-3 .podium-stand { 
+      height: clamp(140px, 32vw, 180px); 
+      background: linear-gradient(to bottom, #b87333, #8b4513);
+      z-index: 6;
+    }
+    .podium-2 .podium-stand { 
+      height: clamp(170px, 40vw, 230px); 
+      background: linear-gradient(to bottom, #94a3b8, #64748b);
+      z-index: 8;
+    }
+    .podium-1 .podium-stand { 
+      height: clamp(210px, 50vw, 290px); 
+      background: linear-gradient(to bottom, var(--gold), #daa520);
+      z-index: 10;
+      box-shadow: 0 10px 35px rgba(218, 165, 32, 0.6);
+    }
+
+    .podium-content {
+      opacity: 0;
+      transform: translateY(15px);
+      transition: var(--transition);
+    }
+
+    .podium.visible .podium-content {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .podium-name {
+      font-size: clamp(0.95rem, 2.2vw, 1.3rem);
+      font-weight: 800;
+      color: white;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+      text-align: center;
+      line-height: 1.2;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      word-break: break-word;
+    }
+
+    .podium-1 .podium-name {
+      color: #0f172a;
+      text-shadow: none;
+    }
+
+    .podium-score {
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      font-weight: 900;
+      font-family: 'Courier New', monospace;
+      color: var(--accent-yellow);
+      text-shadow: 0 3px 8px rgba(0, 0, 0, 0.7);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .podium-1 .podium-score {
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .medal {
+      position: absolute;
+      top: -70px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2.8rem;
+      z-index: 15;
+      opacity: 0;
+    }
+
+    .podium.visible .medal {
+      opacity: 1;
+      animation: medalDrop 0.8s ease-out forwards;
+    }
+
+    @keyframes medalDrop {
+      0% { transform: translateX(-50%) translateY(-40px); opacity: 0; }
+      100% { transform: translateX(-50%) translateY(0); opacity: 1; }
+    }
+
+    /* Operator Controls */
+    .control-panel {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 650px;
+    }
+
+    .rank-control {
+      background: rgba(30, 41, 59, 0.9);
+      border: 2px solid var(--accent-yellow);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 120px;
+      flex: 1;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .rank-control.juara-3 { border-color: var(--bronze); }
+    .rank-control.juara-2 { border-color: var(--silver); }
+    .rank-control.juara-1 { border-color: var(--gold); }
+
+    .rank-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+      color: white;
+    }
+
+    .action-btn.show {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .action-btn.hide {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .global-reset {
+      margin-top: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--accent-yellow);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      border-radius: 999px;
+      padding: 8px 24px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .global-reset:hover {
+      background: rgba(250, 204, 21, 0.2);
+      transform: translateY(-1px);
+    }
+
+    /* Confetti & Fireworks */
+    .confetti {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .firework {
+      position: fixed;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER BRANDING -->
+  <header>
+    <div class="logo-group">
+      <img src="smksnh.png" alt="Logo SMK" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="school-name">SMKS PLUS NURUL HAKIM KEDIRI</div>
+      </div>
+    </div>
+    <div class="brand-text" style="text-align: right;">
+      <div class="event-name">SSC 2026</div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="main-container">
+    <h1 class="announcement-title">🏆 PENGUMUMAN JUARA 🏆</h1>
+
+    <div class="podium-container">
+      <div class="podium-base"></div>
+
+      <!-- JUARA 3 -->
+      <div class="podium podium-3 hidden" id="podium-3">
+        <div class="podium-rank">3</div>
+        <div class="podium-stand">
+          <div class="podium-content">
+            <div class="podium-name" id="third-name">-</div>
+            <div class="podium-score" id="third-score">0</div>
+          </div>
+        </div>
+        <div class="medal" id="third-medal">🥉</div>
+      </div>
+
+      <!-- JUARA 1 -->
+      <div class="podium podium-1 hidden" id="podium-1">
+        <div class="podium-rank">1</div>
+        <div class="podium-stand">
+          <div class="podium-content">
+            <div class="podium-name" id="first-name">-</div>
+            <div class="podium-score" id="first-score">0</div>
+          </div>
+        </div>
+        <div class="medal" id="first-medal">🥇</div>
+      </div>
+
+      <!-- JUARA 2 -->
+      <div class="podium podium-2 hidden" id="podium-2">
+        <div class="podium-rank">2</div>
+        <div class="podium-stand">
+          <div class="podium-content">
+            <div class="podium-name" id="second-name">-</div>
+            <div class="podium-score" id="second-score">0</div>
+          </div>
+        </div>
+        <div class="medal" id="second-medal">🥈</div>
+      </div>
+    </div>
+
+    <!-- KONTROL OPERATOR -->
+    <div class="control-panel">
+      <div class="rank-control juara-3">
+        <div class="rank-label" style="color: var(--bronze);">🥉 Juara 3</div>
+        <button class="action-btn show" id="btn-3-show" onclick="togglePodium(3)">
+          <i class="fas fa-eye"></i> Tampilkan
+        </button>
+      </div>
+
+      <div class="rank-control juara-1">
+        <div class="rank-label" style="color: var(--gold);">🥇 Juara 1</div>
+        <button class="action-btn show" id="btn-1-show" onclick="togglePodium(1)">
+          <i class="fas fa-eye"></i> Tampilkan
+        </button>
+      </div>
+
+      <div class="rank-control juara-2">
+        <div class="rank-label" style="color: var(--silver);">🥈 Juara 2</div>
+        <button class="action-btn show" id="btn-2-show" onclick="togglePodium(2)">
+          <i class="fas fa-eye"></i> Tampilkan
+        </button>
+      </div>
+    </div>
+
+    <button class="global-reset" onclick="resetAllPodiums()">
+      <i class="fas fa-redo"></i> Reset Tampilan Podium
+    </button>
+  </main>
+
+  <script src="/static/ssc-nav.js"></script>
+  <script>
+    let teams = [];
+    let winners = null;
+    let podiumStates = { 1: false, 2: false, 3: false };
+
+    async function loadTeamsData() {
+      try {
+        const res = await fetch('/api/teams');
+        if (res.ok) {
+          teams = await res.json();
+          winners = getTop3Winners();
+          updatePlaceholders();
+        }
+      } catch (e) {
+        console.warn("Gagal membaca data juara:", e);
+      }
+    }
+
+    function getTop3Winners() {
+      if (!teams || teams.length < 3) return null;
+      const sorted = [...teams].sort((a, b) => (b.total || 0) - (a.total || 0));
+      return {
+        1: sorted[0],
+        2: sorted[1],
+        3: sorted[2]
+      };
+    }
+
+    function updatePlaceholders() {
+      if (!winners) return;
+      document.getElementById('first-name').textContent = winners[1]?.nama || 'Tim Juara 1';
+      document.getElementById('first-score').textContent = (winners[1]?.total || 0).toLocaleString('id-ID');
+
+      document.getElementById('second-name').textContent = winners[2]?.nama || 'Tim Juara 2';
+      document.getElementById('second-score').textContent = (winners[2]?.total || 0).toLocaleString('id-ID');
+
+      document.getElementById('third-name').textContent = winners[3]?.nama || 'Tim Juara 3';
+      document.getElementById('third-score').textContent = (winners[3]?.total || 0).toLocaleString('id-ID');
+    }
+
+    function togglePodium(rank) {
+      if (podiumStates[rank]) {
+        hidePodium(rank);
+      } else {
+        showPodium(rank);
+      }
+    }
+
+    function showPodium(rank) {
+      const podium = document.getElementById(`podium-${rank}`);
+      const btn = document.getElementById(`btn-${rank}-show`);
+      if (!podium) return;
+
+      podium.classList.remove('hidden');
+      podium.classList.add('visible');
+      podiumStates[rank] = true;
+
+      btn.innerHTML = `<i class="fas fa-eye-slash"></i> Sembunyikan`;
+      btn.className = 'action-btn hide';
+
+      if (window.SSCAudio) {
+        if (rank === 1) {
+          window.SSCAudio.playFanfare();
+          createConfetti();
+          createFireworks();
+        } else {
+          window.SSCAudio.playSuccess();
+        }
+      }
+    }
+
+    function hidePodium(rank) {
+      const podium = document.getElementById(`podium-${rank}`);
+      const btn = document.getElementById(`btn-${rank}-show`);
+      if (!podium) return;
+
+      podium.classList.remove('visible');
+      podium.classList.add('hidden');
+      podiumStates[rank] = false;
+
+      btn.innerHTML = `<i class="fas fa-eye"></i> Tampilkan`;
+      btn.className = 'action-btn show';
+
+      if (window.SSCAudio) window.SSCAudio.playClick();
+    }
+
+    function resetAllPodiums() {
+      [1, 2, 3].forEach(hidePodium);
+      loadTeamsData();
+    }
+
+    function createConfetti() {
+      const colors = ['#FF4136', '#0074D9', '#2ECC40', '#FFDC00', '#B10DC9', '#FF851B'];
+      for (let i = 0; i < 70; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.top = -10 + 'px';
+        document.body.appendChild(c);
+
+        c.animate([
+          { transform: `translate(0, 0) rotate(0deg)`, opacity: 1 },
+          { transform: `translate(${(Math.random() - 0.5) * 150}px, 105vh) rotate(720deg)`, opacity: 0 }
+        ], {
+          duration: (Math.random() * 2 + 2.5) * 1000,
+          easing: 'cubic-bezier(0.1, 0.8, 0.2, 1)'
+        });
+
+        setTimeout(() => c.remove(), 4500);
+      }
+    }
+
+    function createFireworks() {
+      const colors = ['#FF4136', '#0074D9', '#2ECC40', '#FFDC00', '#ffffff'];
+      for (let i = 0; i < 15; i++) {
+        setTimeout(() => {
+          const cx = Math.random() * 80 + 10;
+          const cy = Math.random() * 60 + 10;
+          const color = colors[Math.floor(Math.random() * colors.length)];
+
+          for (let j = 0; j < 12; j++) {
+            const p = document.createElement('div');
+            p.className = 'firework';
+            p.style.left = cx + 'vw';
+            p.style.top = cy + 'vh';
+            p.style.backgroundColor = color;
+            p.style.boxShadow = `0 0 8px ${color}`;
+            document.body.appendChild(p);
+
+            const angle = (j / 12) * Math.PI * 2;
+            const dist = Math.random() * 80 + 50;
+
+            p.animate([
+              { transform: 'translate(0, 0)', opacity: 1 },
+              { transform: `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px)`, opacity: 0 }
+            ], {
+              duration: 800,
+              easing: 'ease-out'
+            });
+
+            setTimeout(() => p.remove(), 800);
+          }
+        }, i * 200);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadTeamsData);
+  </script>
+</body>
+</html>

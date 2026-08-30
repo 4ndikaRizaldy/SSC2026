@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <html lang="id">
-<!--
-  FILE: admin.html (versi header logo keren)
-  PERUBAHAN:
-    - Header utama diganti dengan desain dua logo
-    - Tampilan lebih profesional dan sesuai branding
--->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin - SSC 2026</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <title>Admin Panel - SSC 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/ssc-shared.css" />
   <style>
     /* === GLOBAL === */
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: 'Poppins', sans-serif;
       background: #0f172a;
@@ -20,20 +21,22 @@
       margin: 0;
       padding: 0;
       min-height: 100vh;
+      padding-bottom: 90px;
     }
 
     /* === HEADER BRANDING === */
     .main-header {
       background: rgba(2, 6, 23, 0.92);
-      padding: 16px 20px;
+      padding: 16px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-      position: relative;
-      z-index: 10;
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
 
     .logo-group {
@@ -43,7 +46,7 @@
     }
 
     .logo-group img {
-      height: 48px;
+      height: 46px;
       width: auto;
       object-fit: contain;
       border-radius: 8px;
@@ -54,51 +57,84 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 4px;
+      gap: 2px;
     }
 
     .school-title {
-      font-size: 1.3rem;
+      font-size: 1.15rem;
       font-weight: 700;
-      color: #10b981; /* Hijau SMKSKU */
-      letter-spacing: 0.8px;
+      color: #10b981;
+      letter-spacing: 0.5px;
     }
 
     .event-title {
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       font-weight: 800;
-      color: #facc15; /* Emas SSC */
+      color: #facc15;
       text-shadow: 0 0 10px rgba(250, 204, 21, 0.5);
-      letter-spacing: 1.2px;
+      letter-spacing: 1px;
     }
 
     .subtitle {
-      font-size: 0.85rem;
-      opacity: 0.85;
-      margin-top: -2px;
+      font-size: 0.8rem;
+      color: #94a3b8;
     }
 
     /* === KONTEN UTAMA === */
     .container {
-      padding: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px;
     }
 
-    .control {
-      margin: 16px 0;
+    /* Server Status Badge */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 10px 18px;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #10b981;
+      font-weight: 600;
+    }
+
+    .control-card {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .control-row {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
+      margin: 10px 0;
     }
 
-    .control label {
+    .control-row label {
       font-weight: 600;
-      white-space: nowrap;
+      color: #e2e8f0;
+      font-size: 0.92rem;
     }
 
-    input, button {
-      padding: 8px 14px;
-      margin: 4px;
+    input, select, button {
+      padding: 9px 14px;
       border-radius: 8px;
       border: 1px solid #475569;
       background: #1e293b;
@@ -107,10 +143,20 @@
       font-size: 0.95rem;
     }
 
+    input:focus, select:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+    }
+
     button {
       background: #334155;
       cursor: pointer;
-      transition: all 0.25s ease;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     button:hover {
@@ -118,58 +164,107 @@
       transform: translateY(-1px);
     }
 
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #10b981;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0da271, #047857);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #f59e0b;
+    }
+    .btn-warning:hover {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      border-color: #ef4444;
+    }
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+    }
+
+    /* Team Rows */
     .team-row {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
       padding: 20px;
       background: #1e293b;
-      border-radius: 12px;
-      margin: 20px 0;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      margin: 16px 0;
       width: 100%;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+      transition: all 0.25s ease;
     }
 
-    h2 {
-      margin-top: 28px;
+    .team-row:hover {
+      border-color: rgba(250, 204, 21, 0.4);
+    }
+
+    .team-header-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       margin-bottom: 16px;
-      border-bottom: 1px solid #334155;
-      padding-bottom: 10px;
-      font-size: 1.4rem;
+      width: 100%;
     }
 
-    .note {
-      background: #1e293b;
-      padding: 18px;
-      border-radius: 12px;
-      margin-top: 28px;
-      font-size: 0.95rem;
-      line-height: 1.6;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    .team-badge {
+      background: #334155;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      color: #facc15;
+      white-space: nowrap;
     }
 
-    /* Unit Segmen Terpadu */
+    .team-total-badge {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      color: #10b981;
+      margin-left: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 1.15rem;
+    }
+
+    /* Unit Segmen */
     .segmen-unit {
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-width: 110px;
+      min-width: 130px;
+      flex: 1;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
     }
 
     .segmen-label {
-      font-size: 0.9rem;
-      opacity: 0.85;
+      font-size: 0.85rem;
+      color: #94a3b8;
       margin-bottom: 8px;
       font-weight: 600;
+      text-align: center;
     }
 
     .segmen-control {
       display: flex;
       align-items: center;
-      gap: 8px;
-      background: #334155;
-      padding: 8px;
-      border-radius: 10px;
+      gap: 6px;
+      width: 100%;
+      justify-content: center;
     }
 
     .segmen-control input {
@@ -177,27 +272,29 @@
       text-align: center;
       background: #0f172a;
       border: 1px solid #475569;
-      color: white;
-      font-weight: 700;
+      color: #facc15;
+      font-weight: 800;
       padding: 6px;
       font-size: 1.1rem;
+      font-family: 'Courier New', monospace;
     }
 
     .btn-min, .btn-plus {
-      width: 52px;
+      width: 48px;
       padding: 6px 0;
-      background: #1e293b;
+      background: #334155;
       border: 1px solid #475569;
       color: white;
       border-radius: 6px;
       cursor: pointer;
       font-weight: bold;
       transition: all 0.2s;
-      font-size: 1rem;
+      font-size: 0.88rem;
     }
 
     .btn-min:hover {
-      background: #475569;
+      background: #ef4444;
+      border-color: #ef4444;
     }
 
     .btn-plus {
@@ -211,35 +308,66 @@
 
     /* Tombol Mode Tampilan */
     .view-btn {
-      padding: 10px 16px;
+      padding: 8px 14px;
       background: #334155;
       border: 1px solid #475569;
       color: white;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
-      transition: all 0.25s;
-      font-size: 0.95rem;
+      transition: all 0.2s;
+      font-size: 0.9rem;
     }
 
     .view-btn.active {
       background: #10b981;
       border-color: #10b981;
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
     }
 
     .view-btn:hover:not(.active) {
       background: #475569;
-      transform: translateY(-2px);
+      transform: translateY(-1px);
+    }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .link-card {
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .link-card a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .link-card a:hover {
+      text-decoration: underline;
     }
   </style>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
-  <!-- HEADER DENGAN DUA LOGO -->
+
+  <!-- HEADER -->
   <header class="main-header">
     <div class="logo-group">
-      <img src="smksnh.png" alt="Logo SMK Negeri 1 Hila" onerror="this.style.display='none'">
+      <img src="smksnh.png" alt="Logo SMK" onerror="this.style.display='none'">
       <div class="brand-text">
         <div class="school-title">SMKS PLUS NURUL HAKIM KEDIRI</div>
         <div class="subtitle">Yayasan Nurul Hakim Kediri</div>
@@ -255,43 +383,76 @@
     </div>
   </header>
 
-  <!-- KONTEN UTAMA -->
+  <!-- KONTEN -->
   <div class="container">
-    <div class="control">
-      <label for="jumlah">Jumlah Kelompok:</label>
-      <input type="number" id="jumlah" min="1" max="10" value="3" />
-      <button onclick="buatForm()">Buat Form</button>
-      <button onclick="resetSemua()">Reset Semua</button>
-      <button onclick="eksporKeExcel()">📤 Ekspor ke Excel</button>
+    
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+      <div class="status-badge" id="serverStatusBadge">
+        <span>🟢</span> <span id="serverStatusText">Terhubung ke Server</span>
+      </div>
+      <div style="color: #94a3b8; font-size: 0.85rem;" id="serverIpInfo">
+        Host: http://localhost:8000
+      </div>
     </div>
 
-    <div class="control" style="flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px;">
-      <strong>Mode Tampilan:</strong>
-      <button class="view-btn active" data-mode="all">Semua</button>
-      <button class="view-btn" data-mode="total">Total</button>
-      <button class="view-btn" data-mode="s1">Segmen 1</button>
-      <button class="view-btn" data-mode="s2">Segmen 2</button>
-      <button class="view-btn" data-mode="s3">Segmen 3</button>
-      <button class="view-btn" data-mode="s4">Segmen 4</button>
+    <!-- QUICK LAUNCH MODULES -->
+    <div class="control-card" style="border-color: rgba(250, 204, 21, 0.3);">
+      <div class="control-row" style="justify-content: space-between;">
+        <strong style="color: #facc15;">🚀 Peluncur Cepat Layar Lomba:</strong>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button onclick="window.open('/leaderboard.html', '_blank')">📊 Leaderboard</button>
+          <button onclick="window.open('/timer.html', '_blank')">⏱️ Timer</button>
+          <button onclick="window.open('/wordwall.html', '_blank')">🎯 Lucky Number</button>
+          <button onclick="window.open('/juara.html', '_blank')">🏆 Podium Juara</button>
+          <button onclick="openAllTeamDisplays()" class="btn-primary">📺 Buka Semua Meja Tim</button>
+        </div>
+      </div>
     </div>
 
+    <!-- PENGATURAN MODE & JUMLAH TIM -->
+    <div class="control-card">
+      <div class="control-row">
+        <label>Tahap / Mode Lomba:</label>
+        <button class="view-btn active" id="modeReguler" onclick="setCompetitionMode('reguler')">Reguler (4 Segmen)</button>
+        <button class="view-btn" id="modeFinal" onclick="setCompetitionMode('final')">Final (3 Segmen)</button>
+      </div>
+
+      <div class="control-row" style="margin-top: 16px;">
+        <label for="jumlah">Jumlah Kelompok:</label>
+        <input type="number" id="jumlah" min="1" max="12" value="3" style="width: 70px;" />
+        <button onclick="buatFormBaru()" class="btn-primary">➕ Terapkan Jumlah</button>
+        <button onclick="resetSemua()" class="btn-danger">⚠️ Reset Semua</button>
+        <button onclick="eksporKeExcel()" class="btn-warning">📤 Ekspor ke Excel</button>
+      </div>
+
+      <div class="control-row" style="margin-top: 16px;">
+        <label>Mode Tampilan Monitor:</label>
+        <button class="view-btn active" data-mode="all">Semua</button>
+        <button class="view-btn" data-mode="total">Total</button>
+        <button class="view-btn" data-mode="s1">Segmen 1</button>
+        <button class="view-btn" data-mode="s2">Segmen 2</button>
+        <button class="view-btn" data-mode="s3">Segmen 3</button>
+        <button class="view-btn" data-mode="s4" id="btnSegmen4">Segmen 4</button>
+      </div>
+    </div>
+
+    <!-- AREA INPUT NILAI TIM -->
     <div id="formArea"></div>
 
-    <h2>➡️ Link Tampilan per Kelompok</h2>
-    <div id="links"></div>
-
-    <div class="note">
-      💡 Link sekarang menggunakan ID unik (lebih stabil).<br>
-      Skor dan mode tampilan otomatis update di semua layar.
+    <!-- LINK TAMPILAN PER KELOMPOK -->
+    <div class="control-card" style="margin-top: 24px;">
+      <h3 style="margin-bottom: 12px; color: #38bdf8; font-size: 1.1rem;">➡️ Layar Display Individual per Tim</h3>
+      <div class="links-grid" id="links"></div>
     </div>
+
   </div>
 
+  <script src="/static/ssc-nav.js"></script>
   <script>
-    // ... (SELURUH JAVASCRIPT TETAP SAMA SEPERTI SEBELUMNYA) ...
-    // Tidak ada perubahan pada logika, hanya tampilan header yang diperbarui
-
     let teams = [];
     let currentViewMode = 'all';
+    let currentCompetitionMode = 'reguler';
 
     const PROTECTED_MODES = ['total', 'all'];
     const PASSWORD_KEY = 'ssc-admin-pass';
@@ -305,7 +466,7 @@
 
     function promptForPassword(mode) {
       const savedPass = localStorage.getItem(PASSWORD_KEY);
-      const input = prompt(`🔒 Masukkan password untuk tampilkan "${mode === 'total' ? 'Total' : 'Semua'}":`);
+      const input = prompt(`🔒 Masukkan password untuk menampilkan "${mode === 'total' ? 'Total' : 'Semua'}":`);
       if (input === null) return false;
       if (input === savedPass) {
         return true;
@@ -315,54 +476,100 @@
       }
     }
 
-    window.changeSSCPassword = function () {
-      const newPass = prompt('Masukkan password baru:');
-      if (newPass && newPass.length >= 4) {
-        localStorage.setItem(PASSWORD_KEY, newPass);
-        alert('✅ Password berhasil diubah!');
-      } else {
-        alert('Password minimal 4 karakter.');
-      }
-    };
-
+    // === EKSPOR KE EXCEL ===
     function eksporKeExcel() {
       if (!teams || teams.length === 0) {
         alert("❌ Tidak ada data untuk diekspor!");
         return;
       }
 
-      const worksheetData = [
-        ["No", "Nama Tim", "Segmen 1", "Segmen 2", "Segmen 3", "Segmen 4", "Total"]
-      ];
-
-      teams.forEach((team, index) => {
-        worksheetData.push([
-          index + 1,
-          team.nama,
-          team.segmen.segmen1 || 0,
-          team.segmen.segmen2 || 0,
-          team.segmen.segmen3 || 0,
-          team.segmen.segmen4 || 0,
-          team.total || 0
-        ]);
-      });
+      let worksheetData;
+      if (currentCompetitionMode === 'final') {
+        worksheetData = [
+          ["No", "Nama Tim", "Absolute Matter", "Lucky Number", "Final Fight", "Total"]
+        ];
+        teams.forEach((team, index) => {
+          worksheetData.push([
+            index + 1,
+            team.nama,
+            team.segmen?.segmen1 || 0,
+            team.segmen?.segmen2 || 0,
+            team.segmen?.segmen3 || 0,
+            team.total || 0
+          ]);
+        });
+      } else {
+        worksheetData = [
+          ["No", "Nama Tim", "Absolute Matter", "Abbreviation Word Challenge", "Three Answer", "Fight Over", "Total"]
+        ];
+        teams.forEach((team, index) => {
+          worksheetData.push([
+            index + 1,
+            team.nama,
+            team.segmen?.segmen1 || 0,
+            team.segmen?.segmen2 || 0,
+            team.segmen?.segmen3 || 0,
+            team.segmen?.segmen4 || 0,
+            team.total || 0
+          ]);
+        });
+      }
 
       const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
       const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Skor SSC 2026");
-      XLSX.writeFile(workbook, "SSC_2026_Skor.xlsx");
+      XLSX.utils.book_append_sheet(workbook, worksheet, "SSC 2026");
+      const filename = currentCompetitionMode === 'final' 
+        ? "SSC_2026_Final.xlsx" 
+        : "SSC_2026_Skor.xlsx";
+      XLSX.writeFile(workbook, filename);
+      if (window.SSCAudio) window.SSCAudio.playSuccess();
     }
 
-    async function loadTeams() {
+    // === API FUNCTIONS ===
+    async function loadServerData() {
       try {
-        const res = await fetch('/api/teams');
-        teams = res.ok ? await res.json() : [];
+        const [teamsRes, modeRes, compRes, infoRes] = await Promise.all([
+          fetch('/api/teams'),
+          fetch('/api/view-mode'),
+          fetch('/api/competition-mode'),
+          fetch('/api/system-info')
+        ]);
+
+        if (infoRes.ok) {
+          const info = await infoRes.json();
+          document.getElementById('serverIpInfo').textContent = `Jaringan: http://${info.ip}:${info.port}`;
+          document.getElementById('serverStatusText').textContent = 'Terhubung ke Server';
+        }
+
+        if (compRes.ok) {
+          const compData = await compRes.json();
+          currentCompetitionMode = compData.mode || 'reguler';
+          document.getElementById('modeReguler').classList.toggle('active', currentCompetitionMode === 'reguler');
+          document.getElementById('modeFinal').classList.toggle('active', currentCompetitionMode === 'final');
+          const btnS4 = document.getElementById('btnSegmen4');
+          if (btnS4) btnS4.style.display = currentCompetitionMode === 'reguler' ? 'inline-block' : 'none';
+        }
+
+        if (teamsRes.ok) {
+          teams = await teamsRes.json();
+        }
+
+        if (modeRes.ok) {
+          const modeData = await modeRes.json();
+          currentViewMode = modeData.mode || 'all';
+          document.querySelectorAll('.view-btn[data-mode]').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.mode === currentViewMode);
+          });
+        }
+
+        const n = (teams && teams.length > 0) ? teams.length : parseInt(document.getElementById('jumlah').value) || 3;
+        document.getElementById('jumlah').value = n;
+        buatForm();
       } catch (e) {
-        teams = [];
+        console.error("Gagal membaca data dari server:", e);
+        document.getElementById('serverStatusText').textContent = 'Offline / Gagal Terhubung';
+        document.getElementById('serverStatusBadge').style.color = '#ef4444';
       }
-      const n = teams.length || parseInt(document.getElementById('jumlah').value) || 3;
-      document.getElementById('jumlah').value = n;
-      buatForm();
     }
 
     async function saveTeams() {
@@ -374,7 +581,7 @@
         });
         generateLinks();
       } catch (e) {
-        alert("❌ Gagal menyimpan! Pastikan server jalan.");
+        alert("❌ Gagal menyimpan! Pastikan server aktif.");
       }
     }
 
@@ -390,67 +597,101 @@
       }
     }
 
-    async function loadAndActivateViewMode() {
+    async function saveCompetitionModeToServer(mode) {
       try {
-        const res = await fetch('/api/view-mode');
-        const data = res.ok ? await res.json() : { mode: 'all' };
-        currentViewMode = data.mode || 'all';
-        document.querySelectorAll('.view-btn').forEach(btn => {
-          if (btn.dataset.mode === currentViewMode) {
-            btn.classList.add('active');
-          } else {
-            btn.classList.remove('active');
-          }
+        await fetch('/api/competition-mode', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode })
         });
       } catch (e) {
-        currentViewMode = 'all';
-        document.querySelector('.view-btn[data-mode="all"]').classList.add('active');
+        console.error("Gagal simpan mode kompetisi:", e);
       }
     }
 
     function setupViewButtons() {
-      document.querySelectorAll('.view-btn').forEach(btn => {
+      document.querySelectorAll('.view-btn[data-mode]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const mode = btn.dataset.mode;
           if (PROTECTED_MODES.includes(mode)) {
             const isAuthorized = promptForPassword(mode);
             if (!isAuthorized) return;
           }
-          document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.view-btn[data-mode]').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           currentViewMode = mode;
+          if (window.SSCAudio) window.SSCAudio.playClick();
           await saveViewModeToServer(mode);
         });
       });
     }
 
+    async function setCompetitionMode(mode) {
+      currentCompetitionMode = mode;
+      document.getElementById('modeReguler').classList.toggle('active', mode === 'reguler');
+      document.getElementById('modeFinal').classList.toggle('active', mode === 'final');
+      
+      const btnS4 = document.getElementById('btnSegmen4');
+      if (btnS4) {
+        btnS4.style.display = mode === 'reguler' ? 'inline-block' : 'none';
+      }
+
+      if (window.SSCAudio) window.SSCAudio.playClick();
+      await saveCompetitionModeToServer(mode);
+      buatForm();
+    }
+
+    function buatFormBaru() {
+      if (window.SSCAudio) window.SSCAudio.playClick();
+      buatForm();
+      simpanTim();
+    }
+
     function buatForm() {
       const n = parseInt(document.getElementById('jumlah').value) || 3;
-      let html = '<h2>Masukkan Nama & Skor per Segmen</h2>';
-      const segmenNames = ["Absolute Matter", "Abbreviation Word Challenge", "Three Answer", "Fight Over"];
+      let html = '<h2 style="font-size: 1.25rem; margin-bottom: 14px; color: #facc15;">👥 Daftar Tim & Penilaian Segmen</h2>';
+      
+      const segmenNames = currentCompetitionMode === 'final'
+        ? ["Absolute Matter", "Lucky Number", "Final Fight"]
+        : ["Absolute Matter", "Abbreviation Word Challenge", "Three Answer", "Fight Over"];
+      
+      const segmenCount = currentCompetitionMode === 'final' ? 3 : 4;
 
       for (let i = 0; i < n; i++) {
-        const team = teams[i] || {
-          id: i + 1,
-          nama: `Tim ${i + 1}`,
-          segmen: { segmen1: 0, segmen2: 0, segmen3: 0, segmen4: 0 }
+        const existingTeam = teams[i] || {};
+        const segmen = {};
+        for (let s = 1; s <= segmenCount; s++) {
+          segmen[`segmen${s}`] = existingTeam.segmen?.[`segmen${s}`] || 0;
+        }
+        
+        const total = Object.values(segmen).reduce((a, b) => a + b, 0);
+        const team = {
+          id: existingTeam.id || i + 1,
+          nama: existingTeam.nama || `Tim ${i + 1}`,
+          segmen: segmen,
+          total: total
         };
 
         html += `
           <div class="team-row">
-            <input type="text" placeholder="Nama tim" value="${team.nama}" class="nama" style="width: 100%; margin-bottom: 16px;" />
-            <div style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; width: 100%;">
+            <div class="team-header-row">
+              <div class="team-badge">Tim ${i + 1}</div>
+              <input type="text" placeholder="Nama tim / Peserta" value="${team.nama}" class="nama" style="flex: 1; font-weight: 700;" onchange="simpanTim()" />
+              <div class="team-total-badge" id="totalBadge_${i}">Total: ${total}</div>
+            </div>
+
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; width: 100%;">
         `;
 
-        for (let s = 1; s <= 4; s++) {
+        for (let s = 1; s <= segmenCount; s++) {
           const key = `segmen${s}`;
           const val = team.segmen[key] || 0;
           html += `
             <div class="segmen-unit">
               <div class="segmen-label">${segmenNames[s-1]}</div>
               <div class="segmen-control">
-                <button type="button" class="btn-min" onclick="updateSegmen(${i}, '${key}', -100)">–100</button>
-                <input type="number" value="${val}" data-team="${i}" data-segmen="${key}" class="skor-segmen" min="0" />
+                <button type="button" class="btn-min" onclick="updateSegmen(${i}, '${key}', -100)">-100</button>
+                <input type="number" value="${val}" data-team="${i}" data-segmen="${key}" class="skor-segmen" onchange="simpanTim()" />
                 <button type="button" class="btn-plus" onclick="updateSegmen(${i}, '${key}', 100)">+100</button>
               </div>
             </div>
@@ -463,7 +704,7 @@
         `;
       }
 
-      html += `<div style="text-align: center; margin-top: 24px;"><button onclick="simpanTim()">💾 Simpan & Update Link</button></div>`;
+      html += `<div style="text-align: center; margin-top: 20px;"><button class="btn-primary" style="padding: 12px 28px; font-size: 1rem;" onclick="simpanTim()">💾 Simpan Semua Perubahan</button></div>`;
       document.getElementById('formArea').innerHTML = html;
       generateLinks();
     }
@@ -472,7 +713,11 @@
       const input = document.querySelector(`.skor-segmen[data-team="${teamIndex}"][data-segmen="${segmenKey}"]`);
       if (input) {
         let val = parseInt(input.value) || 0;
-        input.value = Math.max(0, val + delta);
+        input.value = val + delta;
+        if (window.SSCAudio) {
+          if (delta > 0) window.SSCAudio.playSuccess();
+          else window.SSCAudio.playBuzzer();
+        }
         simpanTim();
       }
     }
@@ -481,18 +726,24 @@
       const namaInputs = document.querySelectorAll('.nama');
       teams = [];
       const n = namaInputs.length;
+      const segmenCount = currentCompetitionMode === 'final' ? 3 : 4;
 
       for (let i = 0; i < n; i++) {
         const nama = (namaInputs[i].value || `Tim ${i + 1}`).trim() || `Tim ${i + 1}`;
         const id = i + 1;
         const segmen = {};
-        for (let s = 1; s <= 4; s++) {
+        
+        for (let s = 1; s <= segmenCount; s++) {
           const key = `segmen${s}`;
           const input = document.querySelector(`.skor-segmen[data-team="${i}"][data-segmen="${key}"]`);
           segmen[key] = parseInt(input?.value) || 0;
         }
-        const total = segmen.segmen1 + segmen.segmen2 + segmen.segmen3 + segmen.segmen4;
+        
+        const total = Object.values(segmen).reduce((a, b) => a + b, 0);
         teams.push({ id, nama, segmen, total });
+
+        const totalBadge = document.getElementById(`totalBadge_${i}`);
+        if (totalBadge) totalBadge.textContent = `Total: ${total}`;
       }
       saveTeams();
     }
@@ -503,36 +754,56 @@
       teams.forEach((team) => {
         const idFormatted = String(team.id).padStart(2, '0');
         const url = `${baseUrl}/display.html?id=${idFormatted}`;
-        linksHtml += `<div style="margin: 10px 0;"><strong>${team.nama}:</strong> <a href="${url}" target="_blank" style="color: #38bdf8;">Link Tim</a></div>`;
+        linksHtml += `
+          <div class="link-card">
+            <div><strong>${team.nama}</strong> (ID ${idFormatted})</div>
+            <a href="${url}" target="_blank">Layar Tim ➔</a>
+          </div>
+        `;
       });
       document.getElementById('links').innerHTML = linksHtml;
     }
 
-    function resetSemua() {
-      if (confirm('⚠️ Yakin reset semua data?')) {
-        teams = [];
-        const n = parseInt(document.getElementById('jumlah').value) || 3;
-        for (let i = 0; i < n; i++) {
-          teams.push({
-            id: i + 1,
-            nama: `Tim ${i + 1}`,
-            segmen: { segmen1: 0, segmen2: 0, segmen3: 0, segmen4: 0 },
-            total: 0
-          });
-        }
-        saveTeams();
+    function openAllTeamDisplays() {
+      if (!teams || teams.length === 0) {
+        window.open('/display.html?id=01', '_blank');
+        window.open('/display.html?id=02', '_blank');
+        window.open('/display.html?id=03', '_blank');
+      } else {
+        teams.forEach((team) => {
+          const idFormatted = String(team.id).padStart(2, '0');
+          window.open(`/display.html?id=${idFormatted}`, '_blank');
+        });
       }
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => {
-        setupViewButtons();
-        loadTeams().then(() => loadAndActivateViewMode());
-      });
-    } else {
-      setupViewButtons();
-      loadTeams().then(() => loadAndActivateViewMode());
+    function resetSemua() {
+      if (confirm('⚠️ Yakin reset semua data dan nilai tim menjadi 0?')) {
+        teams = [];
+        const n = parseInt(document.getElementById('jumlah').value) || 3;
+        const segmenCount = currentCompetitionMode === 'final' ? 3 : 4;
+        for (let i = 0; i < n; i++) {
+          const segmen = {};
+          for (let s = 1; s <= segmenCount; s++) {
+            segmen[`segmen${s}`] = 0;
+          }
+          teams.push({
+            id: i + 1,
+            nama: `Tim ${i + 1}`,
+            segmen: segmen,
+            total: 0
+          });
+        }
+        if (window.SSCAudio) window.SSCAudio.playBuzzer();
+        saveTeams();
+        buatForm();
+      }
     }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupViewButtons();
+      loadServerData();
+    });
   </script>
 </body>
 </html>

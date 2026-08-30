@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lucky Number - SSC 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/ssc-shared.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 70%, #020617 100%);
+      font-family: 'Poppins', sans-serif;
+      user-select: none;
+    }
+
+    /* === HEADER BRANDING === */
+    header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-group img {
+      height: 38px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .school-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #10b981;
+      letter-spacing: 0.5px;
+    }
+
+    .event-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #facc15;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.4);
+    }
+
+    /* SIDE TEXTS */
+    .side-text {
+      position: fixed;
+      top: 55%;
+      transform: translateY(-50%);
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.5);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .vertical-text {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      letter-spacing: 2px;
+      font-size: clamp(13px, 1.8vw, 16px);
+      white-space: nowrap;
+    }
+
+    .side-text.left { left: 16px; }
+    .side-text.right { right: 16px; }
+
+    /* FULL CONTAINER */
+    #fullContainer {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      color: white;
+      padding-top: 70px;
+      padding-bottom: 65px;
+      align-items: center;
+      position: relative;
+      z-index: 20;
+    }
+
+    .segment-title {
+      font-size: clamp(20px, 4vw, 32px);
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: #ffcc4d;
+      text-shadow: 0 0 15px rgba(255, 204, 77, 0.6);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .main-content {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      max-width: 950px;
+      padding: 0 20px;
+      position: relative;
+    }
+
+    .grid {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      max-height: 72vh;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: min(12px, 1.5vh, 2vw);
+      perspective: 1000px;
+    }
+
+    .card-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer;
+    }
+
+    .card-container.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border-radius: 14px;
+      padding: 6px;
+      text-align: center;
+      font-weight: bold;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-front {
+      background: linear-gradient(145deg, #10b981, #059669);
+      color: white;
+      font-size: clamp(20px, 4vw, 32px);
+      font-weight: 900;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .card-back {
+      background: linear-gradient(145deg, #0284c7, #0369a1);
+      color: white;
+      font-size: clamp(12px, 2.2vw, 18px);
+      transform: rotateY(180deg);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      line-height: 1.2;
+    }
+
+    /* KARTU YANG SUDAH DIBUKA */
+    .card-front.revealed,
+    .card-back.revealed {
+      background: linear-gradient(145deg, #ef4444, #b91c1c) !important;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+    }
+
+    .card-container:not(.flipped):hover .card-front {
+      background: linear-gradient(145deg, #34d399, #10b981);
+      transform: scale(1.04);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.5);
+    }
+
+    /* OVERLAY GAMBAR */
+    #arabicOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.94);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      backdrop-filter: blur(10px);
+    }
+
+    #arabicImage {
+      max-width: 90vw;
+      max-height: 85vh;
+      border: 3px solid #10b981;
+      border-radius: 14px;
+      box-shadow: 0 0 35px rgba(16, 185, 129, 0.7);
+    }
+
+    #closeArabic {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      color: white;
+      font-size: 32px;
+      cursor: pointer;
+      z-index: 10001;
+      background: rgba(255, 255, 255, 0.15);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: background 0.2s;
+    }
+
+    #closeArabic:hover {
+      background: #ef4444;
+    }
+
+    .reset-float-btn {
+      position: fixed;
+      top: 14px;
+      right: 24px;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .reset-float-btn:hover {
+      background: #ef4444;
+      border-color: #ef4444;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- HEADER -->
+  <header>
+    <div class="logo-group">
+      <img src="smksnh.png" alt="Logo SMK" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="school-name">SMKS PLUS NURUL HAKIM KEDIRI</div>
+      </div>
+    </div>
+
+    <button class="reset-float-btn" onclick="resetGame()">
+      <span>↺</span> Reset Kartu
+    </button>
+  </header>
+
+  <!-- TEKS SISI KIRI & KANAN -->
+  <div class="side-text left">
+    <div class="vertical-text">Yayasan Nurul Hakim Lombok Barat</div>
+  </div>
+  <div class="side-text right">
+    <div class="vertical-text">Smart Student Competition (SSC 2026)</div>
+  </div>
+
+  <!-- KONTEN UTAMA -->
+  <div id="fullContainer">
+    <div class="segment-title">🎯 Lucky Number</div>
+    
+    <div class="main-content">
+      <div id="gridView" class="grid"></div>
+      
+      <!-- OVERLAY GAMBAR -->
+      <div id="arabicOverlay">
+        <span id="closeArabic">&times;</span>
+        <img id="arabicImage" src="" alt="Soal Bergambar">
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/ssc-nav.js"></script>
+  <script>
+    const categories = {
+      1: "Bahasa Inggris", 2: "SKI", 3: "Al-Qur'an Hadits", 4: "Bahasa Arab", 5: "Al-Qur'an Hadits",
+      6: "Fiqih", 7: "Pengetahuan Umum", 8: "Fiqih", 9: "Bahasa Inggris", 10: "Seni",
+      11: "SKI", 12: "Akidah Akhlak", 13: "IPAS", 14: "Akidah Akhlak", 15: "Bahasa Inggris",
+      16: "Pengetahuan Umum", 17: "Seni", 18: "Bahasa Arab", 19: "Akidah Akhlak", 20: "Pengetahuan Umum",
+      21: "IPAS", 22: "Al-Qur'an Hadits", 23: "Fiqih", 24: "SKI", 25: "IPAS"
+    };
+
+    const hasImage = {
+      4: true,   // Bahasa Arab
+      7: true,   // Pengetahuan Umum
+      16: true,  // Pengetahuan Umum
+      18: true,  // Bahasa Arab
+      20: true   // Pengetahuan Umum
+    };
+
+    let revealed = JSON.parse(localStorage.getItem("revealed")) || [];
+
+    function getImagePath(num) {
+      return `/static/images/soal_${num}.jpg`;
+    }
+
+    function buildGrid() {
+      const grid = document.getElementById("gridView");
+      if (!grid) return;
+      grid.innerHTML = "";
+      for (let i = 1; i <= 25; i++) {
+        const container = document.createElement("div");
+        container.className = "card-container";
+        container.dataset.number = i;
+
+        const front = document.createElement("div");
+        front.className = "card-face card-front";
+        front.innerText = i;
+
+        const back = document.createElement("div");
+        back.className = "card-face card-back";
+        back.innerText = categories[i] || "Soal " + i;
+
+        if (hasImage[i]) {
+          const btn = document.createElement("button");
+          btn.className = "view-image-btn";
+          btn.innerText = "🖼️ Gambar";
+          btn.style.cssText = `
+            margin-top: 6px;
+            padding: 4px 10px;
+            background: #f59e0b;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+          `;
+          back.appendChild(btn);
+        }
+
+        container.appendChild(front);
+        container.appendChild(back);
+
+        if (revealed.includes(i)) {
+          container.classList.add("flipped");
+          front.classList.add("revealed");
+          back.classList.add("revealed");
+        } else {
+          container.onclick = () => revealCard(i, container);
+        }
+
+        grid.appendChild(container);
+      }
+    }
+
+    function revealCard(num, container) {
+      if (revealed.includes(num)) return;
+      revealed.push(num);
+      localStorage.setItem("revealed", JSON.stringify(revealed));
+      container.classList.add("flipped");
+      container.onclick = null;
+
+      const front = container.querySelector(".card-face.card-front");
+      const back = container.querySelector(".card-face.card-back");
+      front.classList.add("revealed");
+      back.classList.add("revealed");
+
+      if (window.SSCAudio) window.SSCAudio.playFlip();
+
+      if (hasImage[num]) {
+        setTimeout(() => {
+          const btn = container.querySelector(".view-image-btn");
+          if (btn) {
+            btn.onclick = (e) => {
+              e.stopPropagation();
+              showImage(num);
+            };
+          }
+        }, 80);
+      }
+    }
+
+    function showImage(num) {
+      const overlay = document.getElementById("arabicOverlay");
+      const img = document.getElementById("arabicImage");
+      img.src = getImagePath(num);
+      overlay.style.display = "flex";
+      if (window.SSCAudio) window.SSCAudio.playClick();
+    }
+
+    document.getElementById("closeArabic").onclick = () => {
+      document.getElementById("arabicOverlay").style.display = "none";
+    };
+
+    document.getElementById("arabicOverlay").onclick = (e) => {
+      if (e.target.id === "arabicOverlay") {
+        document.getElementById("arabicOverlay").style.display = "none";
+      }
+    };
+
+    function resetGame() {
+      if (confirm("Reset status semua 25 kartu?")) {
+        localStorage.removeItem("revealed");
+        revealed = [];
+        buildGrid();
+        document.getElementById("arabicOverlay").style.display = "none";
+        if (window.SSCAudio) window.SSCAudio.playBuzzer();
+      }
+    }
+
+    buildGrid();
+  </script>
+</body>
+</html>

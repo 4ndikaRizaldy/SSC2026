@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Timer Lomba - SSC 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/ssc-shared.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 70%, #020617 100%);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 90px;
+    }
+
+    /* === HEADER BRANDING === */
+    header {
+      background: rgba(2, 6, 23, 0.9);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-group img {
+      height: 42px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .school-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #10b981;
+      letter-spacing: 0.5px;
+    }
+
+    .event-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #facc15;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.4);
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    /* === TIMER CONTAINER === */
+    .timer-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      max-width: 750px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .timer-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 24px;
+      padding: 36px 30px;
+      text-align: center;
+      width: 100%;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+      position: relative;
+    }
+
+    .timer-badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #10b981;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .timer-display {
+      font-family: 'Courier New', monospace;
+      font-size: clamp(4rem, 15vw, 7.5rem);
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1;
+      margin: 10px 0 20px 0;
+      text-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+      font-variant-numeric: tabular-nums;
+      transition: color 0.3s ease;
+    }
+
+    .timer-display.danger {
+      color: #ef4444;
+      text-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
+      animation: pulseDanger 1s infinite alternate;
+    }
+
+    @keyframes pulseDanger {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.04); }
+    }
+
+    /* Progress Bar */
+    .progress-box {
+      width: 100%;
+      height: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.2s linear, background 0.3s ease;
+    }
+
+    /* Controls */
+    .controls-grid {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .btn-ctrl {
+      padding: 12px 26px;
+      border-radius: 12px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      color: white;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-ctrl:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-ctrl:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+    .btn-start:hover:not(:disabled) {
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+    }
+
+    .btn-pause {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+    .btn-pause:hover:not(:disabled) {
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+    }
+
+    .btn-reset {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+    .btn-reset:hover:not(:disabled) {
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5);
+    }
+
+    /* Preset Buttons */
+    .presets-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .btn-preset {
+      padding: 6px 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-preset:hover {
+      background: rgba(250, 204, 21, 0.2);
+      border-color: #facc15;
+      color: #facc15;
+      transform: translateY(-1px);
+    }
+
+    /* Custom Inputs */
+    .input-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    .input-group input {
+      width: 60px;
+      padding: 6px;
+      text-align: center;
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: white;
+      font-weight: 700;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER BRANDING -->
+  <header>
+    <div class="logo-group">
+      <img src="smksnh.png" alt="Logo SMK" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="school-title">SMKS PLUS NURUL HAKIM KEDIRI</div>
+        <div class="subtitle">Yayasan Nurul Hakim Kediri</div>
+      </div>
+    </div>
+    
+    <div class="logo-group">
+      <div class="brand-text" style="text-align: right;">
+        <div class="subtitle">Smart Student Competition</div>
+        <div class="event-title">SSC 2026</div>
+      </div>
+      <img src="ssc2026.jpeg" alt="Logo SSC 2026" onerror="this.parentElement.style.display='none'">
+    </div>
+  </header>
+
+  <!-- TIMER BODY -->
+  <main class="timer-container">
+    <div class="timer-card">
+      <div class="timer-badge" id="timerStatusBadge">⏱️ TIMER PERLOMBAAN</div>
+      
+      <div class="timer-display" id="timerDisplay">00:30</div>
+
+      <div class="progress-box">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <!-- KONTROL UTAMA -->
+      <div class="controls-grid">
+        <button class="btn-ctrl btn-start" id="startBtn" onclick="startTimer()">
+          <span>▶</span> Mulai
+        </button>
+        <button class="btn-ctrl btn-pause" id="pauseBtn" onclick="pauseTimer()" disabled>
+          <span>⏸</span> Jeda
+        </button>
+        <button class="btn-ctrl btn-reset" id="resetBtn" onclick="resetTimer()">
+          <span>↺</span> Reset
+        </button>
+      </div>
+
+      <!-- PRESET TOMBOL WAKTU -->
+      <div class="presets-row">
+        <span style="color: #94a3b8; font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; margin-right: 6px;">Preset:</span>
+        <button class="btn-preset" onclick="setPreset(15)">15 Detik</button>
+        <button class="btn-preset" onclick="setPreset(30)">30 Detik</button>
+        <button class="btn-preset" onclick="setPreset(45)">45 Detik</button>
+        <button class="btn-preset" onclick="setPreset(60)">1 Menit</button>
+        <button class="btn-preset" onclick="setPreset(90)">1.5 Menit</button>
+        <button class="btn-preset" onclick="setPreset(120)">2 Menit</button>
+        <button class="btn-preset" onclick="setPreset(180)">3 Menit</button>
+      </div>
+
+      <!-- CUSTOM INPUT MANUAL -->
+      <div class="input-row">
+        <div class="input-group">
+          <label>Menit:</label>
+          <input type="number" id="inputMin" min="0" max="60" value="0" onchange="updateFromInputs()">
+        </div>
+        <div class="input-group">
+          <label>Detik:</label>
+          <input type="number" id="inputSec" min="0" max="59" value="30" onchange="updateFromInputs()">
+        </div>
+        <button class="btn-preset" onclick="window.SSCAudio && window.SSCAudio.playBuzzer()" title="Uji Coba Suara Buzzer">🔊 Tes Buzzer</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/ssc-nav.js"></script>
+  <script>
+    let totalSeconds = 30;
+    let remainingSeconds = 30;
+    let timerInterval = null;
+    let isRunning = false;
+
+    const displayEl = document.getElementById('timerDisplay');
+    const progressFill = document.getElementById('progressFill');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const statusBadge = document.getElementById('timerStatusBadge');
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateDisplay() {
+      displayEl.textContent = formatTime(remainingSeconds);
+
+      const percent = totalSeconds > 0 ? (remainingSeconds / totalSeconds) * 100 : 0;
+      progressFill.style.width = `${percent}%`;
+
+      if (remainingSeconds <= 5 && remainingSeconds > 0) {
+        displayEl.classList.add('danger');
+        progressFill.style.background = '#ef4444';
+      } else if (remainingSeconds <= 10) {
+        displayEl.classList.remove('danger');
+        progressFill.style.background = '#f59e0b';
+      } else {
+        displayEl.classList.remove('danger');
+        progressFill.style.background = 'linear-gradient(90deg, #10b981, #38bdf8)';
+      }
+    }
+
+    function setPreset(sec) {
+      pauseTimer();
+      totalSeconds = sec;
+      remainingSeconds = sec;
+      document.getElementById('inputMin').value = Math.floor(sec / 60);
+      document.getElementById('inputSec').value = sec % 60;
+      updateDisplay();
+      if (window.SSCAudio) window.SSCAudio.playClick();
+    }
+
+    function updateFromInputs() {
+      pauseTimer();
+      const m = parseInt(document.getElementById('inputMin').value) || 0;
+      const s = parseInt(document.getElementById('inputSec').value) || 0;
+      totalSeconds = m * 60 + s;
+      remainingSeconds = totalSeconds;
+      updateDisplay();
+    }
+
+    function startTimer() {
+      if (isRunning || remainingSeconds <= 0) return;
+      isRunning = true;
+
+      startBtn.disabled = true;
+      pauseBtn.disabled = false;
+      statusBadge.textContent = '⏳ WAKTU BERJALAN';
+      statusBadge.style.color = '#facc15';
+      statusBadge.style.borderColor = '#facc15';
+
+      if (window.SSCAudio) window.SSCAudio.playClick();
+
+      timerInterval = setInterval(() => {
+        if (remainingSeconds > 0) {
+          remainingSeconds--;
+          updateDisplay();
+
+          // Tick sound in the last 5 seconds
+          if (remainingSeconds <= 5 && remainingSeconds > 0) {
+            if (window.SSCAudio) window.SSCAudio.playTick();
+          }
+
+          if (remainingSeconds === 0) {
+            clearInterval(timerInterval);
+            isRunning = false;
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            statusBadge.textContent = '🛑 WAKTU HABIS!';
+            statusBadge.style.color = '#ef4444';
+            statusBadge.style.borderColor = '#ef4444';
+            if (window.SSCAudio) window.SSCAudio.playBuzzer();
+          }
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (!isRunning) return;
+      clearInterval(timerInterval);
+      isRunning = false;
+      startBtn.disabled = false;
+      pauseBtn.disabled = true;
+      statusBadge.textContent = '⏸ DIJEDA';
+      statusBadge.style.color = '#38bdf8';
+      statusBadge.style.borderColor = '#38bdf8';
+      if (window.SSCAudio) window.SSCAudio.playClick();
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      remainingSeconds = totalSeconds;
+      updateDisplay();
+      statusBadge.textContent = '⏱️ TIMER SIAP';
+      statusBadge.style.color = '#10b981';
+      statusBadge.style.borderColor = '#10b981';
+      if (window.SSCAudio) window.SSCAudio.playClick();
+    }
+
+    updateDisplay();
+  </script>
+</body>
+</html>

@@ -3,18 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Score Display</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <title>Score Display - SSC 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/ssc-shared.css" />
   <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: 'Poppins', sans-serif;
       background: #0f172a;
       color: white;
-      margin: 0;
-      padding: 0;
       height: 100vh;
       overflow: hidden;
       position: relative;
+      user-select: none;
     }
 
     header {
@@ -25,13 +33,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 24px;
-      box-sizing: border-box;
+      padding: 14px 28px;
       z-index: 20;
       background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(6px);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
     }
 
     .logo-group {
@@ -41,11 +49,11 @@
     }
 
     .logo-group img {
-      height: 42px;
+      height: 44px;
       width: auto;
       object-fit: contain;
       border-radius: 6px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
 
     .brand-text {
@@ -56,24 +64,23 @@
     }
 
     .school-name {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 700;
       color: #10b981;
       letter-spacing: 0.5px;
     }
 
     .event-name {
-      font-size: 1.25rem;
+      font-size: 1.3rem;
       font-weight: 800;
-      color: #facc0f;
-      text-shadow: 0 0 8px rgba(250, 204, 21, 0.4);
+      color: #facc15;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.4);
       letter-spacing: 1px;
     }
 
     .subtitle {
-      font-size: 0.85rem;
-      opacity: 0.8;
-      margin-top: -2px;
+      font-size: 0.8rem;
+      color: #94a3b8;
     }
 
     .score-container {
@@ -83,62 +90,99 @@
       align-items: center;
       text-align: center;
       height: 100vh;
-      padding-top: 90px;
-      padding-bottom: 70px;
-      box-sizing: border-box;
+      padding: 100px 20px 80px 20px;
+      position: relative;
+      z-index: 10;
     }
 
     .team-name {
-      font-size: clamp(1.8rem, 6vw, 3rem);
+      font-size: clamp(2.2rem, 6.5vw, 4rem);
       margin-bottom: 12px;
-      opacity: 0.95;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      font-weight: 900;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+      letter-spacing: -0.5px;
     }
 
-    /* Nama segmen aktif */
     .active-segmen {
-      font-size: clamp(1.2rem, 4vw, 1.8rem);
-      margin-bottom: 28px;
-      opacity: 0.85;
-      font-weight: 600;
+      font-size: clamp(1.3rem, 4vw, 2.2rem);
+      margin-bottom: 16px;
+      font-weight: 800;
       color: #10b981;
+      text-shadow: 0 2px 10px rgba(16, 185, 129, 0.4);
+      text-transform: uppercase;
+      letter-spacing: 1px;
     }
 
     .total-score {
-      font-size: clamp(3.5rem, 18vw, 7rem);
-      font-weight: 800;
-      text-shadow: 0 0 16px rgba(250, 204, 21, 0.6);
+      font-family: 'Courier New', monospace;
+      font-size: clamp(4rem, 20vw, 9rem);
+      font-weight: 900;
       color: #facc15;
-      margin-top: 10px;
+      text-shadow: 0 0 35px rgba(250, 204, 21, 0.35);
       line-height: 1;
+      transition: transform 0.2s ease, color 0.3s ease;
     }
 
-    .fullscreen-btn {
+    .total-score.pulse {
+      transform: scale(1.08);
+    }
+
+    /* Floating Team Switcher Selector */
+    .team-picker-container {
       position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: rgba(0, 0, 0, 0.45);
-      color: white;
-      border: none;
-      padding: 7px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.88rem;
-      z-index: 1000;
-      backdrop-filter: blur(3px);
-      transition: all 0.2s;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      backdrop-filter: blur(8px);
+      transition: opacity 0.3s ease;
     }
 
-    .fullscreen-btn:hover {
-      background: rgba(0, 0, 0, 0.65);
-      transform: translateY(-1px);
+    .team-picker-container select {
+      background: #1e293b;
+      color: #facc15;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .team-nav-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: white;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .team-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
     }
   </style>
 </head>
 <body>
+
+  <!-- HEADER -->
   <header>
     <div class="logo-group">
-      <img src="smksnh.png" alt="Logo SMK Negeri 1 Hila" onerror="this.style.display='none'">
+      <img src="smksnh.png" alt="Logo SMK" onerror="this.style.display='none'">
       <div class="brand-text">
         <div class="school-name">SMKS PLUS NURUL HAKIM KEDIRI</div>
         <div class="subtitle">Yayasan Nurul Hakim Kediri</div>
@@ -150,55 +194,101 @@
         <div class="subtitle">Smart Student Competition</div>
         <div class="event-name">SSC 2026</div>
       </div>
-      <img src="ssc2026.jpeg" alt="Logo SSC 2026" onerror="this.parentElement.style.display='none'">
+      <img src="ssc2026.jpeg" alt="Logo SSC" onerror="this.parentElement.style.display='none'">
     </div>
   </header>
 
-  <div class="score-container">
-    <div class="team-name" id="teamName">Memuat...</div>
-    <div class="active-segmen" id="segmenName">Menunggu segmen...</div>
-    <div class="total-score" id="totalScore">0</div>
+  <!-- FLOATING TEAM PICKER -->
+  <div class="team-picker-container" id="teamPickerContainer">
+    <button class="team-nav-btn" onclick="prevTeam()" title="Tim Sebelumnya">‹</button>
+    <select id="teamSelect" onchange="switchTeam(this.value)">
+      <option value="">Pilih Tim...</option>
+    </select>
+    <button class="team-nav-btn" onclick="nextTeam()" title="Tim Berikutnya">›</button>
   </div>
 
-  <button class="fullscreen-btn" onclick="requestFullscreenMode()">⛶ Fullscreen</button>
+  <!-- SCORE CONTAINER -->
+  <main class="score-container">
+    <div class="team-name" id="teamName">Memuat data tim...</div>
+    <div class="active-segmen" id="segmenName">Menunggu segmen...</div>
+    <div class="total-score" id="totalScore">0</div>
+  </main>
 
+  <script src="/static/ssc-nav.js"></script>
   <script>
-    let fullscreenAttempted = false;
+    let allTeams = [];
+    let currentTeamId = null;
+    let lastRenderedScore = null;
+    let competitionMode = 'reguler';
 
-    function requestFullscreenMode() {
-      const elem = document.documentElement;
-      if (elem.requestFullscreen) return elem.requestFullscreen();
-      if (elem.webkitRequestFullscreen) return elem.webkitRequestFullscreen();
-      if (elem.msRequestFullscreen) return elem.msRequestFullscreen();
-    }
-
-    function tryAutoFullscreen() {
-      if (fullscreenAttempted) return;
-      fullscreenAttempted = true;
-      if (!/Android|iPhone|iPad|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
-        requestFullscreenMode().catch(() => { });
+    function initTeamIdFromUrl() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const idStr = urlParams.get('id');
+      if (idStr) {
+        currentTeamId = parseInt(idStr, 10);
       }
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', tryAutoFullscreen);
-    } else {
-      tryAutoFullscreen();
+    function switchTeam(id) {
+      if (!id) return;
+      currentTeamId = parseInt(id, 10);
+      const idFormatted = String(currentTeamId).padStart(2, '0');
+      const newUrl = `${window.location.pathname}?id=${idFormatted}`;
+      window.history.replaceState({ id: currentTeamId }, '', newUrl);
+      updateScoreDisplay();
     }
 
-    // Nama segmen sesuai dengan admin.html
-    const SEGMENT_NAMES = {
-      s1: "Absolute Matter",
-      s2: "Abbreviation Word Challenge",
-      s3: "Three Answer",
-      s4: "Fight Over",
-      total: "TOTAL SKOR",
-      all: "SEMUA SEGMENT"
-    };
+    function prevTeam() {
+      if (!allTeams || allTeams.length === 0) return;
+      let currentIndex = allTeams.findIndex(t => t.id === currentTeamId);
+      if (currentIndex <= 0) currentIndex = allTeams.length - 1;
+      else currentIndex--;
+      switchTeam(allTeams[currentIndex].id);
+    }
 
-    /*
-      === OTOMATIS SESUAIKAN UKURAN FONT ===
-    */
+    function nextTeam() {
+      if (!allTeams || allTeams.length === 0) return;
+      let currentIndex = allTeams.findIndex(t => t.id === currentTeamId);
+      if (currentIndex === -1 || currentIndex >= allTeams.length - 1) currentIndex = 0;
+      else currentIndex++;
+      switchTeam(allTeams[currentIndex].id);
+    }
+
+    function populateTeamDropdown() {
+      const select = document.getElementById('teamSelect');
+      if (!select) return;
+      
+      const prevVal = select.value;
+      select.innerHTML = '';
+      
+      allTeams.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = `${t.nama} (ID ${String(t.id).padStart(2, '0')})`;
+        if (t.id === currentTeamId) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      if (!currentTeamId && allTeams.length > 0) {
+        currentTeamId = allTeams[0].id;
+        select.value = currentTeamId;
+      }
+    }
+
+    function getSegmentName(mode, compMode) {
+      if (mode === 'total') return "TOTAL SKOR";
+      if (mode === 'all') return "SEMUA SEGMEN";
+
+      const idx = parseInt(mode.slice(1)) - 1;
+      if (compMode === 'final') {
+        const names = ["Absolute Matter", "Lucky Number", "Final Fight"];
+        return names[idx] || `Segmen ${idx + 1}`;
+      } else {
+        const names = ["Absolute Matter", "Abbreviation Word Challenge", "Three Answer", "Fight Over"];
+        return names[idx] || `Segmen ${idx + 1}`;
+      }
+    }
+
     function adjustFontSize() {
       const totalScoreEl = document.getElementById('totalScore');
       if (!totalScoreEl || !totalScoreEl.textContent) return;
@@ -222,82 +312,99 @@
       }
     }
 
-    /*
-      === RENDER SKOR BERDASARKAN MODE ===
-      Tampilkan:
-        - Nama tim
-        - Nama segmen aktif
-        - Skor segmen aktif (atau total)
-    */
-    function renderScoreByMode(team, mode) {
-      const teamName = team?.nama || 'Tim Tidak Dikenal';
+    function renderScore(team, viewMode, compMode) {
+      const teamName = team?.nama || `Tim ${currentTeamId || '?'}`;
       document.getElementById('teamName').textContent = teamName;
 
-      const segmen = team?.segmen || { segmen1: 0, segmen2: 0, segmen3: 0, segmen4: 0 };
+      const segmen = team?.segmen || {};
       const total = team?.total || 0;
 
-      // Tentukan nama segmen dan nilai yang ditampilkan
-      let segmenName = "Menunggu segmen...";
+      const segmenName = getSegmentName(viewMode, compMode);
       let scoreValue = 0;
       let scoreColor = '#facc15';
 
-      switch (mode) {
-        case 'total':
-          segmenName = SEGMENT_NAMES.total;
-          scoreValue = total;
-          scoreColor = '#10b981'; // Hijau untuk total
-          break;
-        case 's1':
-        case 's2':
-        case 's3':
-        case 's4':
-          segmenName = SEGMENT_NAMES[mode] || `Segmen ${mode.slice(1)}`;
-          const segKey = `segmen${mode.slice(1)}`;
-          scoreValue = segmen[segKey] || 0;
-          scoreColor = '#facc15'; // Emas untuk segmen
-          break;
-        default: // 'all'
-          segmenName = SEGMENT_NAMES.all;
-          scoreValue = total;
-          scoreColor = '#10b981';
+      if (viewMode === 'total' || viewMode === 'all') {
+        scoreValue = total;
+        scoreColor = '#10b981';
+      } else {
+        const key = `segmen${viewMode.slice(1)}`;
+        scoreValue = segmen[key] || 0;
+        scoreColor = '#facc15';
       }
 
       document.getElementById('segmenName').textContent = segmenName;
-      document.getElementById('totalScore').textContent = scoreValue;
-      document.getElementById('totalScore').style.color = scoreColor;
+      const scoreEl = document.getElementById('totalScore');
+      scoreEl.textContent = scoreValue;
+      scoreEl.style.color = scoreColor;
 
-      setTimeout(adjustFontSize, 50);
+      // Pulse animation if score changed
+      if (lastRenderedScore !== null && lastRenderedScore !== scoreValue) {
+        scoreEl.classList.add('pulse');
+        setTimeout(() => scoreEl.classList.remove('pulse'), 250);
+      }
+      lastRenderedScore = scoreValue;
+
+      setTimeout(adjustFontSize, 40);
     }
 
-    /*
-      === UPDATE REAL-TIME BERDASARKAN ID ===
-    */
-    async function updateScore() {
+    async function updateScoreDisplay() {
       try {
-        const teamsRes = await fetch('/api/teams');
-        const teams = teamsRes.ok ? await teamsRes.json() : [];
+        const [teamsRes, modeRes, compRes] = await Promise.all([
+          fetch('/api/teams'),
+          fetch('/api/view-mode'),
+          fetch('/api/competition-mode')
+        ]);
 
-        const modeRes = await fetch('/api/view-mode');
-        const modeData = modeRes.ok ? await modeRes.json() : { mode: 'all' };
-        const viewMode = modeData.mode || 'all';
+        if (teamsRes.ok) {
+          allTeams = await teamsRes.json();
+          populateTeamDropdown();
+        }
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const idStr = urlParams.get('id');
-        const teamId = idStr ? parseInt(idStr, 10) : null;
-        const team = teamId !== null ? teams.find(t => t.id === teamId) : null;
+        let viewMode = 'all';
+        if (modeRes.ok) {
+          const modeData = await modeRes.json();
+          viewMode = modeData.mode || 'all';
+        }
 
-        renderScoreByMode(team, viewMode);
+        if (compRes.ok) {
+          const compData = await compRes.json();
+          competitionMode = compData.mode || 'reguler';
+        }
+
+        const team = currentTeamId ? allTeams.find(t => t.id === currentTeamId) : allTeams[0];
+        renderScore(team, viewMode, competitionMode);
       } catch (e) {
-        renderScoreByMode(null, 'total');
+        console.warn('Update display error:', e);
       }
     }
 
-    window.addEventListener('resize', () => {
-      setTimeout(adjustFontSize, 100);
+    // Keyboard shortcuts to switch teams: Left / Right arrow keys
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') prevTeam();
+      if (e.key === 'ArrowRight') nextTeam();
     });
 
-    updateScore();
-    setInterval(updateScore, 500);
+    window.addEventListener('resize', () => {
+      setTimeout(adjustFontSize, 80);
+    });
+
+    // Auto-hide team picker on idle
+    let pickerTimeout;
+    const picker = document.getElementById('teamPickerContainer');
+    const wakePicker = () => {
+      if (!picker) return;
+      picker.style.opacity = '1';
+      clearTimeout(pickerTimeout);
+      pickerTimeout = setTimeout(() => {
+        picker.style.opacity = '0.15';
+      }, 3000);
+    };
+    window.addEventListener('mousemove', wakePicker, { passive: true });
+    window.addEventListener('touchstart', wakePicker, { passive: true });
+
+    initTeamIdFromUrl();
+    updateScoreDisplay();
+    setInterval(updateScoreDisplay, 600);
   </script>
 </body>
 </html>
